@@ -86,7 +86,7 @@ npm run test:watch
 
 - GitHub release automation lives in `.github/workflows/release.yml`; `release-please` manages release PRs and npm publication uses GitHub OIDC trusted publishing instead of an `NPM_TOKEN`.
 - Pull request and push validation lives in `.github/workflows/ci.yml` and runs `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` on Node 22.
-- npm trusted publishers only work after the package already exists on npm, so the first release still needs a manual publish by an authenticated maintainer before the OIDC workflow can take over.
+- The package already exists on npm, so the OIDC workflow publishes every release; no manual publish is needed.
 
 > TODO: No dedicated debug script or preview script is defined.
 
@@ -190,6 +190,7 @@ mixing those concerns back into one screen.
 npm run test
 ```
 
+- Single test file: `npm run test -- tests/util/week.spec.ts`
 - Watch mode during development:
 
 ```sh
@@ -346,6 +347,6 @@ npm run build
 - `src/composables/useAdvancedDateModel.ts`
 - `playground/src/App.vue`
 - `playground/src/composables/usePlaygroundState.ts`
-- `playground/src/components/PlaygroundShowcase.vue`
+- `playground/src/components/PlaygroundExamplesTab.vue`
 - `tests/components/VAdvancedDatePicker.spec.ts`
 - `tests/components/VAdvancedDateInput.spec.ts`
