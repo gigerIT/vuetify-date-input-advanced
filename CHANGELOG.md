@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.0](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.5.2...v3.6.0) (2026-12-27)
+
+
+### Features
+
+* **picker:** add header slot above the calendar ([f97996c](https://github.com/gigerIT/vuetify-date-input-advanced/commit/f97996c77065f6bf9de1d168cd408f18964fa65b))
+* **picker:** add header slot above the calendar ([5017ebf](https://github.com/gigerIT/vuetify-date-input-advanced/commit/5017ebfb29af66c8aac3b03d638428fc14a4ec03)), refs [#43](https://github.com/gigerIT/vuetify-date-input-advanced/issues/43)
+
 ## [3.5.2](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.5.1...v3.5.2) (2026-10-07)
 
 
