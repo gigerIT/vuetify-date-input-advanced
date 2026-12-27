@@ -35,6 +35,16 @@
   font-weight: $advanced-date-picker-title-font-weight
   line-height: $advanced-date-picker-title-line-height
 
+// Fill the card without letting long slot content widen a shrink-to-fit menu.
+.v-advanced-date-picker__header
+  flex: none
+  inline-size: 0
+  min-inline-size: 100%
+  padding: $advanced-date-picker-header-padding
+
+.v-advanced-date-picker__header:empty
+  display: none
+
 .v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__months
   padding-top: $advanced-date-picker-title-months-padding-top
 

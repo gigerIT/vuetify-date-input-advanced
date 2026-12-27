@@ -135,6 +135,7 @@ describe('Playground showcase', () => {
     expect(wrapper.text()).toContain('Single date input')
     expect(wrapper.text()).toContain('Range input')
     expect(wrapper.text()).toContain('Range input with built-in presets')
+    expect(wrapper.text()).toContain('Input with calendar header content')
     expect(wrapper.text()).not.toContain('Bare picker')
     expect(wrapper.text()).not.toContain('Constrained navigation edge cases')
     expect(wrapper.text()).not.toContain('Live output')

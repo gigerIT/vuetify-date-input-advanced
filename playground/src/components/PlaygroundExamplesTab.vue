@@ -10,6 +10,8 @@ weekEnd.setDate(today.getDate() + 6)
 
 const singleValue = ref<AdvancedDateModel<Date>>(today)
 const rangeValue = ref<AdvancedDateModel<Date>>([weekStart, weekEnd])
+const oneWay = ref(false)
+const headerValue = ref<AdvancedDateModel<Date>>([weekStart, weekEnd])
 const presetValue = ref<AdvancedDateModel<Date>>([weekStart, weekEnd])
 </script>
 
@@ -19,7 +21,7 @@ const presetValue = ref<AdvancedDateModel<Date>>([weekStart, weekEnd])
       <div class="text-overline text-primary">First Impression</div>
       <h2 class="text-h5 font-weight-bold mb-2">Simple, production-like defaults</h2>
       <p class="text-body-1 text-medium-emphasis mb-0">
-        These are the three baseline surfaces to sanity-check before moving into
+        These are the baseline surfaces to sanity-check before moving into
         the exhaustive playground and the regression-focused advanced tab.
       </p>
     </v-sheet>
@@ -61,6 +63,30 @@ const presetValue = ref<AdvancedDateModel<Date>>([weekStart, weekEnd])
             :months="2"
             show-presets
           />
+        </v-card-text>
+      </v-card>
+
+      <v-card variant="flat">
+        <v-card-title>Input with calendar header content</v-card-title>
+        <v-card-subtitle>Your own control inside the open calendar.</v-card-subtitle>
+        <v-card-text>
+          <v-advanced-date-input
+            v-model="headerValue"
+            label="Travel dates"
+            :range="!oneWay"
+            :months="2"
+            :show-presets="false"
+          >
+            <template #header>
+              <v-switch
+                v-model="oneWay"
+                color="primary"
+                density="compact"
+                hide-details
+                label="One way"
+              />
+            </template>
+          </v-advanced-date-input>
         </v-card-text>
       </v-card>
     </div>

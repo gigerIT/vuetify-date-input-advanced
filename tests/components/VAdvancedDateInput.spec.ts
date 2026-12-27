@@ -410,6 +410,58 @@ describe('VAdvancedDateInput', () => {
     }
   })
 
+  it.each([
+    { name: 'desktop menu', width: 1280, inline: false },
+    { name: 'mobile fullscreen dialog', width: 375, inline: false },
+    { name: 'desktop inline', width: 1280, inline: true },
+    { name: 'mobile inline', width: 375, inline: true },
+  ])('forwards the header slot to the $name picker', ({ width, inline }) => {
+    const originalWidth = window.innerWidth
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    })
+    window.dispatchEvent(new Event('resize'))
+
+    let wrapper: ReturnType<typeof render> | null = null
+
+    try {
+      wrapper = render(VAdvancedDateInput, {
+        props: {
+          modelValue: null,
+          inline,
+        },
+        slots: {
+          header: '<label class="one-way">One way</label>',
+        },
+        global: {
+          stubs: {
+            VDialog: dialogStub,
+            VMenu: menuStub,
+          },
+        },
+      })
+
+      expect(
+        wrapper.findAll('.v-advanced-date-picker__header .one-way'),
+      ).toHaveLength(1)
+      expect(
+        wrapper.find('.v-advanced-date-picker--mobile-fullscreen').exists(),
+      ).toBe(width === 375 && !inline)
+    } finally {
+      wrapper?.unmount()
+
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalWidth,
+      })
+      window.dispatchEvent(new Event('resize'))
+    }
+  })
+
   it('forwards range-specific titles to the desktop picker', () => {
     const originalWidth = window.innerWidth
 

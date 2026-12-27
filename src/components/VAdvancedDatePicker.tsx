@@ -587,6 +587,10 @@ export const VAdvancedDatePicker = defineComponent({
           <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
         ) : null}
 
+        {slots.header ? (
+          <div class="v-advanced-date-picker__header">{slots.header()}</div>
+        ) : null}
+
         <div class="v-advanced-date-picker__body">
           {props.showPresets &&
           props.range &&

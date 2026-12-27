@@ -204,6 +204,41 @@ describe('VAdvancedDatePicker', () => {
     )
   })
 
+  it('renders the header slot between the title and the calendar body', () => {
+    const wrapper = render(VAdvancedDatePicker, {
+      props: {
+        modelValue: null,
+        title: 'Travel dates',
+      },
+      slots: {
+        header: '<label class="one-way">One way</label>',
+      },
+    })
+
+    const header = wrapper.get('.v-advanced-date-picker__header')
+
+    expect(header.find('.one-way').exists()).toBe(true)
+    expect(header.element.previousElementSibling?.classList).toContain(
+      'v-advanced-date-picker__title',
+    )
+    expect(header.element.nextElementSibling?.classList).toContain(
+      'v-advanced-date-picker__body',
+    )
+    expect(wrapper.find('.v-advanced-date-picker__actions').exists()).toBe(
+      false,
+    )
+  })
+
+  it('omits the header wrapper without a header slot', () => {
+    const wrapper = render(VAdvancedDatePicker, {
+      props: {
+        modelValue: null,
+      },
+    })
+
+    expect(wrapper.find('.v-advanced-date-picker__header').exists()).toBe(false)
+  })
+
   it('switches between start, end, and base titles while selecting a range', async () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {

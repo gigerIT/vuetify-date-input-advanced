@@ -625,7 +625,20 @@ All picker slots can be passed either directly to `VAdvancedDatePicker` or throu
 | `day`           | both      | `{ date, outside, disabled, today, selected, rangeStart, rangeEnd, inRange, preview, props }` |
 | `preset`        | both      | `{ preset, active, disabled, props }`                                                         |
 | `preset-<name>` | both      | Same as `preset`, selected when `preset.slot === '<name>'`                                    |
+| `header`        | both      | None                                                                                          |
 | `actions`       | both      | `{ apply, cancel, disabled }`                                                                 |
+
+Use `header` for your own control or message inside the open calendar. It renders between the title and the presets and months in menu, inline, and mobile fullscreen presentation, and stays in place while the mobile month list scrolls:
+
+```vue
+<v-advanced-date-input v-model="value" :range="!oneWay">
+  <template #header>
+    <v-switch v-model="oneWay" label="One way" hide-details />
+  </template>
+</v-advanced-date-input>
+```
+
+Adjust its spacing with the `$advanced-date-picker-header-padding` Sass variable.
 
 When overriding `day`, spread the provided `props` onto your interactive element to preserve keyboard and ARIA behavior.
 
