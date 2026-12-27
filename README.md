@@ -1,5 +1,9 @@
 # @gigerit/vuetify-date-input-advanced
 
+[![Latest Version on npm](https://img.shields.io/npm/v/@gigerit/vuetify-date-input-advanced.svg?style=for-the-badge)](https://www.npmjs.com/package/@gigerit/vuetify-date-input-advanced)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/gigerit/vuetify-date-input-advanced/ci.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/gigerit/vuetify-date-input-advanced/actions?query=workflow%3ACI+branch%3Amain)
+[![Total Downloads](https://img.shields.io/npm/dt/@gigerit/vuetify-date-input-advanced.svg?style=for-the-badge)](https://www.npmjs.com/package/@gigerit/vuetify-date-input-advanced)
+
 <img src="./docs/images/screenshot1.png" alt="Advanced Date Input" width="700" />
 
 <img src="./docs/images/screenshot1_dark.png" alt="Advanced Date Input" width="700" />
