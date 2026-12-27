@@ -60,6 +60,7 @@ describe('Sass variables', () => {
         $advanced-date-picker-cell-size: 48px,
         $advanced-date-picker-month-slide-duration: 0.32s,
         $advanced-date-picker-month-slide-easing: linear,
+        $advanced-date-picker-header-padding: 4px 8px,
         $advanced-date-picker-preset-width: 260px,
         $advanced-date-picker-day-font-weight: 600,
         $advanced-date-picker-week-label-color: rgb(10, 20, 30)
@@ -73,6 +74,9 @@ describe('Sass variables', () => {
     expect(css).toContain('--v-advanced-date-month-slide-duration: 0.32s;')
     expect(css).toContain('--v-advanced-date-month-slide-easing: linear;')
     expect(css).toContain('--v-advanced-date-preset-width: 260px;')
+    expect(extractRule(css, '.v-advanced-date-picker__header')).toContain(
+      'padding: 4px 8px;',
+    )
     expect(dayRule).toContain('font-weight: 600;')
     expect(weekdayRule).toContain('color: rgb(10, 20, 30);')
     expect(weekdayRule).not.toContain('opacity:')
