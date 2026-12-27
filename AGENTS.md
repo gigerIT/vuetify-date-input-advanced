@@ -95,9 +95,8 @@ mixing those concerns back into one screen.
 - `.github/dependabot.yml` proposes npm and GitHub Actions updates. CI runs
   Vitest with at most two workers. Dependency PRs still require independent
   review and passing validation before an owner integrates them.
-- The repo does not currently include a license file.
-
-> TODO: Confirm the intended package license and add it to the repo.
+- The package is MIT licensed. `LICENSE.md` and the `license` field in
+  `package.json` must stay in agreement.
 
 ## Agent Guardrails
 

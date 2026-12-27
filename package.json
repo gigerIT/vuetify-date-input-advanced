@@ -2,6 +2,7 @@
   "name": "@gigerit/vuetify-date-input-advanced",
   "version": "3.6.1",
   "description": "Advanced Vuetify 4 date picker and input components with multi-month range selection.",
+  "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
