@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.1](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.0...v3.6.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* publish with a Node.js version the tests support ([14d44d2](https://github.com/gigerIT/vuetify-date-input-advanced/commit/14d44d2dcccbf950366322d14903766d2b98a4b3))
+* publish with a Node.js version the tests support ([8d8ff4b](https://github.com/gigerIT/vuetify-date-input-advanced/commit/8d8ff4baa0d19bb62f93144e2b5db737825fb375))
+
 ## [3.6.0](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.5.2...v3.6.0) (2026-12-27)
 
 
