@@ -215,7 +215,7 @@ npm run build
   services.
 - `npm audit` should be reviewed after dependency updates.
 - If `npm update` fails under npm 10 with `Cannot read properties of null
-  (reading 'edgesOut')`, run it as `npx npm@11 update`, then confirm the
+(reading 'edgesOut')`, run it as `npx npm@11 update`, then confirm the
   lockfile with the `npm ci` that CI uses.
 - The `overrides` in `package.json` replace vulnerable `glob` and `minimatch`
   versions below `js-beautify` (via `@vue/test-utils`). Remove them once
