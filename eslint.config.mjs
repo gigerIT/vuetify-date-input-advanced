@@ -12,6 +12,7 @@ export default [
       'playground/dist/**',
       'coverage/**',
       'node_modules/**',
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,

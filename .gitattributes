@@ -5,3 +5,5 @@
 /prettier.config.mjs export-ignore
 /vite.config.ts export-ignore
 /vitest.config.ts export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
