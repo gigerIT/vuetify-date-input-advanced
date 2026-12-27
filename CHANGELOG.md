@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.2](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.1...v3.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* license the package under MIT ([77b5745](https://github.com/gigerIT/vuetify-date-input-advanced/commit/77b5745f6b23714ee3636d0417864f7dcaa93b34))
+* license the package under MIT ([002f19c](https://github.com/gigerIT/vuetify-date-input-advanced/commit/002f19ce6dc27c09b4c84effc56027cc13da6cd1))
+
 ## [3.6.1](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.0...v3.6.1) (2026-12-27)
 
 
