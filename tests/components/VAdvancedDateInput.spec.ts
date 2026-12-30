@@ -540,6 +540,111 @@ describe('VAdvancedDateInput', () => {
     }
   })
 
+  it.each([
+    ['a press', 'mousedown', { focusVisible: false }],
+    ['Enter', 'keydown', undefined],
+  ])(
+    'asks for the matching focus ring when %s opens the mobile dialog',
+    async (_case, event, focusOptions) => {
+      const originalWidth = window.innerWidth
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 375,
+      })
+      window.dispatchEvent(new Event('resize'))
+
+      const focus = vi.spyOn(HTMLButtonElement.prototype, 'focus')
+      const wrapper = render(VAdvancedDateInput, {
+        props: { modelValue: new Date(2026, 0, 5), range: false },
+        attachTo: document.body,
+        global: { stubs: { VDialog: dialogStub } },
+      })
+
+      try {
+        await wrapper
+          .get(event === 'mousedown' ? '.v-field' : 'input')
+          .trigger(event, { key: 'Enter' })
+        await vi.waitFor(() => expect(focus).toHaveBeenCalled())
+
+        expect(focus).toHaveBeenLastCalledWith(focusOptions)
+      } finally {
+        wrapper.unmount()
+        focus.mockRestore()
+        Object.defineProperty(window, 'innerWidth', {
+          configurable: true,
+          writable: true,
+          value: originalWidth,
+        })
+        window.dispatchEvent(new Event('resize'))
+      }
+    },
+  )
+
+  it.each([
+    ['error messages', { errorMessages: 'Already booked' }],
+    ['a failing rule', { rules: [() => 'Already booked'] }],
+  ])('marks both range fields for %s', async (_case, extraProps) => {
+    const wrapper = render(VAdvancedDateInput, {
+      props: {
+        modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+        ...extraProps,
+      },
+    })
+
+    await (
+      wrapper.vm as unknown as AdvancedDateInputPublicInstance<Date>
+    ).validate()
+    await wrapper.vm.$nextTick()
+
+    const fields = wrapper.findAll('.v-advanced-date-input__range-field')
+
+    expect(wrapper.text()).toContain('Already booked')
+    expect(fields).toHaveLength(2)
+    expect(
+      fields.every((field) => field.classes().includes('v-input--error')),
+    ).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('offers a titled way out of the mobile fullscreen dialog', async () => {
+    const originalWidth = window.innerWidth
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 375,
+    })
+    window.dispatchEvent(new Event('resize'))
+
+    const wrapper = render(VAdvancedDateInput, {
+      props: { modelValue: null, label: 'Travel dates', menu: true },
+      global: { stubs: { VDialog: dialogStub } },
+    })
+
+    try {
+      expect(wrapper.get('.v-advanced-date-picker__title').text()).toBe(
+        'Travel dates',
+      )
+
+      const close = wrapper.get('.v-advanced-date-picker__close')
+      expect(close.attributes('aria-label')).toBe('Cancel')
+      await close.trigger('click')
+
+      expect(wrapper.emitted('cancel')).toHaveLength(1)
+      expect(wrapper.emitted('update:menu')?.at(-1)).toEqual([false])
+    } finally {
+      wrapper.unmount()
+
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalWidth,
+      })
+      window.dispatchEvent(new Event('resize'))
+    }
+  })
+
   it('opens the mobile fullscreen picker on activator press before the single-date input can focus', async () => {
     await runWithDesktopWidth(async () => {
       const wrapper = render(VAdvancedDateInput, {

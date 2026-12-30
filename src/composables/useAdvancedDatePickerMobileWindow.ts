@@ -21,6 +21,7 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
   selectionChangeOrigin: Ref<'external' | 'internal'>
   isMobileScroll: Ref<boolean>
   isMobileFullscreen: Ref<boolean>
+  columns: Ref<number>
   months: Ref<number>
   selection: Ref<NormalizedRange<TDate>>
 }) {
@@ -36,8 +37,19 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
   let scrollFrame = 0
   let touchStartY: number | null = null
 
+  // Side by side, the same number of months is only half as tall.
+  const maxRenderedMonths = computed(
+    () => MOBILE_MAX_RENDERED_MONTHS * options.columns.value,
+  )
+  const loadMonthStep = computed(
+    () => MOBILE_LOAD_MONTH_STEP * options.columns.value,
+  )
+
   const mobileWindowBaseCount = computed(() =>
-    Math.max(options.months.value + MOBILE_INITIAL_NEXT_MONTHS, 7),
+    Math.max(
+      options.months.value + MOBILE_INITIAL_NEXT_MONTHS * options.columns.value,
+      7,
+    ),
   )
 
   const window = computed(() =>
@@ -70,12 +82,38 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
   )
   const next = computed(() => window.value.next)
 
+  // Paired months fill fixed columns; one whose neighbour is skipped or out of
+  // bounds has none. Neighbours that are only not rendered yet still count.
+  const loneMonthKeys = computed(() => {
+    const keys = new Set<string>()
+    if (options.columns.value < 2) return keys
+
+    const { adapter } = options
+    const known = [...mobileVisibleMonths.value]
+    if (previous.value.kind === 'found') known.unshift(previous.value.month)
+    if (next.value.kind === 'found') known.push(next.value.month)
+
+    for (const month of mobileVisibleMonths.value) {
+      const neighbour = adapter.addMonths(
+        month,
+        adapter.getMonth(month) % 2 ? -1 : 1,
+      )
+      if (!known.some((entry) => adapter.isSameMonth(entry, neighbour)))
+        keys.add(dateKey(adapter, month))
+    }
+    return keys
+  })
+
   function resetWindow(anchor: TDate) {
     const targetMonth = options.adapter.startOfMonth(anchor)
     forwardSpan.value = MONTH_SEARCH_BATCH
     backwardSpan.value = MONTH_SEARCH_BATCH
     let start = targetMonth
-    for (let index = 0; index < MOBILE_INITIAL_PREVIOUS_MONTHS; index++) {
+    for (
+      let index = 0;
+      index < MOBILE_INITIAL_PREVIOUS_MONTHS * options.columns.value;
+      index++
+    ) {
       const result = options.availability.find(start, -1)
       if (result.kind !== 'found') break
       start = result.month
@@ -83,7 +121,7 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     mobileWindowStart.value = start
     mobileWindowCount.value = Math.min(
       mobileWindowBaseCount.value,
-      MOBILE_MAX_RENDERED_MONTHS,
+      maxRenderedMonths.value,
     )
     pendingMobileScrollMonthKey.value = dateKey(options.adapter, targetMonth)
   }
@@ -160,7 +198,16 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
       return
     }
 
-    const months = getMonthElements().slice(0, options.months.value)
+    // Fit the months the list opens on, not the earlier one rendered above.
+    const elements = getMonthElements()
+    const anchor = Math.max(
+      elements.findIndex(
+        (element) =>
+          element.dataset.month === pendingMobileScrollMonthKey.value,
+      ),
+      0,
+    )
+    const months = elements.slice(anchor, anchor + options.months.value)
     if (!months.length) return
 
     // Measure calendar offsets, which include gap indicators between months.
@@ -205,14 +252,35 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     const element = findMonthElement(dateKey(options.adapter, month))
     if (!container || !element) return
 
-    container.scrollTop = element.offsetTop
+    // Keep the container's own spacing above the label, but stay inside the gap
+    // so the month above does not count as the leading visible one.
+    const spacing = Math.min(
+      Number.parseFloat(getComputedStyle(container).paddingTop) || 0,
+      Number.parseFloat(
+        monthsTrackRef.value
+          ? getComputedStyle(monthsTrackRef.value).rowGap
+          : '0',
+      ) || 0,
+    )
+    container.scrollTop = Math.max(element.offsetTop - spacing, 0)
   }
 
   function syncDisplayedMonthFromScroll() {
     if (!options.isMobileScroll.value) return
 
-    const key = getLeadingVisibleMonthElement()?.dataset.month
+    const leading = getLeadingVisibleMonthElement()
+    const key = leading?.dataset.month
     if (!key) return
+
+    // Side by side, the displayed month may be the second one in the top row.
+    const displayed = findMonthElement(
+      dateKey(
+        options.adapter,
+        options.adapter.startOfMonth(options.displayedMonth.value),
+      ),
+    )
+    if (options.columns.value > 1 && displayed?.offsetTop === leading.offsetTop)
+      return
 
     const month = visibleMonths.value.find(
       (entry) => dateKey(options.adapter, entry) === key,
@@ -231,7 +299,7 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
       backwardSpan.value += MONTH_SEARCH_BATCH
     const added: TDate[] = []
     let first = mobileWindowStart.value
-    for (let index = 0; index < MOBILE_LOAD_MONTH_STEP; index++) {
+    for (let index = 0; index < loadMonthStep.value; index++) {
       const result = options.availability.find(first, -1, backwardSpan.value)
       if (result.kind !== 'found') break
       added.unshift(result.month)
@@ -244,7 +312,7 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     forwardSpan.value = Math.max(forwardSpan.value, backwardSpan.value)
     mobileWindowCount.value = Math.min(
       mobileVisibleMonths.value.length + added.length,
-      MOBILE_MAX_RENDERED_MONTHS,
+      maxRenderedMonths.value,
     )
     mobileWindowStart.value = first
     await nextTick()
@@ -265,11 +333,11 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
       forwardSpan.value += MONTH_SEARCH_BATCH
     const expanded = options.availability.collect(
       mobileWindowStart.value,
-      mobileVisibleMonths.value.length + MOBILE_LOAD_MONTH_STEP,
+      mobileVisibleMonths.value.length + loadMonthStep.value,
       forwardSpan.value,
       [options.displayedMonth.value],
     ).months
-    const retained = expanded.slice(-MOBILE_MAX_RENDERED_MONTHS)
+    const retained = expanded.slice(-maxRenderedMonths.value)
     mobileWindowCount.value = retained.length
     mobileWindowStart.value = retained[0]
     await nextTick()
@@ -327,10 +395,17 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     })
   }
 
-  function handleMonthsRendered() {
-    measureMobileInlineHeight()
+  async function handleMonthsRendered() {
+    const previousHeight = mobileInlineHeight.value
+
+    if (pendingMobileScrollMonthKey.value || !previousHeight) {
+      measureMobileInlineHeight()
+    }
 
     if (!pendingMobileScrollMonthKey.value) return
+
+    // The measured height is what makes the inline list scrollable.
+    if (mobileInlineHeight.value !== previousHeight) await nextTick()
 
     const month = visibleMonths.value.find(
       (entry) =>
@@ -375,6 +450,18 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     },
   )
 
+  watch(
+    options.months,
+    () => {
+      mobileInlineHeight.value = null
+    },
+    { flush: 'sync' },
+  )
+
+  watch(options.columns, () => {
+    if (options.isMobileScroll.value) resetWindow(options.displayedMonth.value)
+  })
+
   watch(options.availability.constraints, () => {
     if (!options.isMobileScroll.value) return
 
@@ -400,6 +487,7 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     next,
     prependMobileMonths,
     appendMobileMonths,
+    loneMonthKeys,
     monthsTrackKey,
     monthsStyle,
     onMonthsScroll,

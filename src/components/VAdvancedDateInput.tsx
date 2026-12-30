@@ -136,6 +136,7 @@ export const VAdvancedDateInput = defineComponent({
         commitFlow.requestOverlayClose('dismiss', { closeOverlay: false }),
     })
 
+    const openedByPress = ref(false)
     const mobileFullscreenActivatorReadonly = computed(
       () => isMobileFullscreenActivator.value && overlay.menu.value,
     )
@@ -627,6 +628,7 @@ export const VAdvancedDateInput = defineComponent({
       if (!isMobileFullscreenActivator.value || props.disabled) return
 
       event.preventDefault()
+      openedByPress.value = true
       openOverlayFromUserInteraction()
     }
 
@@ -657,6 +659,8 @@ export const VAdvancedDateInput = defineComponent({
       } = {},
     ) {
       const inputReadonly = options.readonly ?? !textEditable.value
+
+      openedByPress.value = false
 
       if (event.key === 'Enter') {
         if (inputReadonly) {
@@ -694,6 +698,8 @@ export const VAdvancedDateInput = defineComponent({
           {...(extraProps as any)}
           {...pickerVariant}
           {...pickerBindings.value}
+          fullscreenTitle={props.label}
+          openedByPress={openedByPress.value}
           modelValue={serializeSelection(pickerSelection.value)}
           selectionChangeOrigin={pickerSelectionChangeOrigin.value}
           selectionTargetField={pickerSelectionTargetField.value}

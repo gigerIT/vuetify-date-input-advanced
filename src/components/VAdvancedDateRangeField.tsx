@@ -4,6 +4,7 @@ import {
   ref,
   type ComponentPublicInstance,
   type PropType,
+  type Ref,
 } from 'vue'
 
 import { VDivider, VInput, VTextField } from 'vuetify/components'
@@ -212,6 +213,7 @@ export const VAdvancedDateRangeField = defineComponent({
       value: string,
       onUpdateValue: (value: string) => void,
       defaultPlaceholder: string,
+      error: boolean,
       defaultPrependIcon?: AdvancedDateIconValue,
     ) {
       const config = resolveFieldProps(field)
@@ -255,7 +257,7 @@ export const VAdvancedDateRangeField = defineComponent({
           disabled={props.disabled}
           readonly={inputReadonly}
           color={props.color}
-          error={props.error}
+          error={error}
           clearable={fieldClearable}
           autocomplete="off"
           id={config.id}
@@ -314,6 +316,9 @@ export const VAdvancedDateRangeField = defineComponent({
         style: rootStyle,
         ...rootAttrs
       } = (props.rootAttrs ?? {}) as Record<string, unknown>
+      const isPlainOrUnderlined = ['plain', 'underlined'].includes(
+        props.variant,
+      )
 
       return (
         <div
@@ -331,6 +336,7 @@ export const VAdvancedDateRangeField = defineComponent({
             }}
             modelValue={props.modelValue}
             hideDetails={props.hideDetails}
+            indentDetails={!isPlainOrUnderlined}
             messages={props.messages}
             error={props.error}
             errorMessages={props.errorMessages}
@@ -341,10 +347,18 @@ export const VAdvancedDateRangeField = defineComponent({
             focused={groupFocused.value}
           >
             {{
-              default: () => (
+              // The segments hide their own details, so they take the error
+              // state from the group that shows the message.
+              default: ({ isValid }: { isValid: Ref<boolean | null> }) => (
                 <div
                   ref={rootRef}
-                  class="d-flex flex-row w-100 v-advanced-date-input__range-fields"
+                  class={[
+                    'd-flex flex-row w-100 v-advanced-date-input__range-fields',
+                    {
+                      'v-advanced-date-input__range-fields--labelled':
+                        !!props.label,
+                    },
+                  ]}
                   onFocusout={handleFieldBlur}
                 >
                   {renderSegment(
@@ -352,6 +366,7 @@ export const VAdvancedDateRangeField = defineComponent({
                     props.startValue,
                     (value) => emit('update:startValue', value),
                     props.startPlaceholder,
+                    isValid.value === false,
                     '$calendar',
                   )}
 
@@ -365,6 +380,7 @@ export const VAdvancedDateRangeField = defineComponent({
                     props.endValue,
                     (value) => emit('update:endValue', value),
                     props.endPlaceholder,
+                    isValid.value === false,
                   )}
                 </div>
               ),

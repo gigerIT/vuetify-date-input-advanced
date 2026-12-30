@@ -13,9 +13,6 @@
   flex-direction: column
   block-size: 100%
 
-.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__title
-  text-align: center
-
 .v-advanced-date-picker__live
   position: absolute
   inline-size: 1px
@@ -35,6 +32,18 @@
   font-weight: $advanced-date-picker-title-font-weight
   line-height: $advanced-date-picker-title-line-height
 
+:is(.v-advanced-date-picker__title, .v-advanced-date-picker__header) + .v-divider
+  margin-block-start: 16px
+
+.v-advanced-date-picker__header:empty + .v-divider
+  display: none
+
+// The toolbar already spaces its title; let a long one use a second line.
+.v-advanced-date-picker__toolbar .v-advanced-date-picker__title
+  display: block
+  padding: 0
+  white-space: normal
+
 // Fill the card without letting long slot content widen a shrink-to-fit menu.
 .v-advanced-date-picker__header
   flex: none
@@ -45,13 +54,16 @@
 .v-advanced-date-picker__header:empty
   display: none
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__months
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__months,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__months
   padding-top: $advanced-date-picker-title-months-padding-top
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__nav
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__nav,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__nav
   inset-block-start: $advanced-date-picker-title-nav-offset
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__presets
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__presets,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__presets
   padding-top: $advanced-date-picker-title-presets-padding-top
 
 .v-advanced-date-picker--stacked .v-advanced-date-picker__body
@@ -69,6 +81,11 @@
 .v-advanced-date-picker--stacked .v-advanced-date-picker__presets
   inline-size: 100%
   flex-basis: auto
+  padding-inline: 0
+
+.v-advanced-date-picker--stacked .v-advanced-date-picker__presets .v-slide-group__content
+  gap: 8px
+  padding-inline: 20px
 
 .v-advanced-date-picker__months
   flex: 1 1 auto
@@ -97,6 +114,33 @@
   gap: var(--v-advanced-date-gap)
   inline-size: 100%
   min-inline-size: 0
+
+// Tablets get the fullscreen dialog too: keep a week readable as one row there.
+.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__months-track
+  max-inline-size: calc(var(--v-advanced-date-cell-size) * 11)
+  margin-inline: auto
+
+// Two months side by side where they fit. Each calendar month has a fixed
+// column, so loading earlier months never moves one to the other side.
+.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__months-track--paired
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  column-gap: calc(var(--v-advanced-date-gap) * 1.5)
+  max-inline-size: calc(var(--v-advanced-date-cell-size) * 18)
+
+  > *
+    grid-column: 1 / -1
+
+  > .v-advanced-date-picker__month
+    grid-column: 1
+
+  > .v-advanced-date-picker__month--second
+    grid-column: 2
+
+  > .v-advanced-date-picker__month--lone
+    grid-column: 1 / -1
+    justify-self: center
+    inline-size: calc(50% - var(--v-advanced-date-gap) * .75)
 
 .v-advanced-date-picker__calendar-slide-enter-active,
 .v-advanced-date-picker__calendar-slide-leave-active,
@@ -215,6 +259,11 @@
   min-inline-size: var(--v-advanced-date-cell-size)
   block-size: var(--v-advanced-date-cell-size)
 
+// Stacked pickers fill the width they get, so cells may shrink on small phones
+// instead of overlapping.
+.v-advanced-date-picker--stacked :is(.v-advanced-date-picker__day-cell, .v-advanced-date-picker__day-placeholder)
+  min-inline-size: 0
+
 .v-advanced-date-picker__day-cell::before
   content: ''
   position: absolute
@@ -229,11 +278,18 @@
 .v-advanced-date-picker__day-cell--preview::before
   background: var(--v-advanced-date-range-preview-bg)
 
-.v-advanced-date-picker__day-cell--range-start::before
-  inset-inline-start: calc(50% - var(--v-advanced-date-day-inset))
+// Like VDatePicker, close the strip around the day wherever it starts or ends:
+// at both dates, at the row and month edges, and at the hovered day.
+.v-advanced-date-picker__day-cell:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview)
+  &:not(:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside) + *)::before
+    inset-inline-start: calc(50% - var(--v-advanced-date-day-size) / 2)
+    border-start-start-radius: $advanced-date-picker-day-border-radius
+    border-end-start-radius: $advanced-date-picker-day-border-radius
 
-.v-advanced-date-picker__day-cell--range-end::before
-  inset-inline-end: calc(50% - var(--v-advanced-date-day-inset))
+  &:not(:has(+ :is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside)))::before
+    inset-inline-end: calc(50% - var(--v-advanced-date-day-size) / 2)
+    border-start-end-radius: $advanced-date-picker-day-border-radius
+    border-end-end-radius: $advanced-date-picker-day-border-radius
 
 .v-advanced-date-picker__day
   inline-size: var(--v-advanced-date-day-size)
@@ -264,12 +320,31 @@
   background: $advanced-date-picker-day-hover-bg
   outline: none
 
+// VBtn's focus ring, at a contrast that marks one day among many.
+.v-advanced-date-picker__day::after
+  content: ''
+  position: absolute
+  inset: 0
+  border: 2px solid currentColor
+  border-radius: inherit
+  opacity: 0
+  pointer-events: none
+
+.v-advanced-date-picker__day:focus-visible::after
+  opacity: var(--v-medium-emphasis-opacity)
+
 .v-advanced-date-picker__day--outside
   color: $advanced-date-picker-day-outside-color
 
 .v-advanced-date-picker__day--disabled
   opacity: $advanced-date-picker-day-disabled-opacity
   cursor: default
+
+.v-advanced-date-picker__day:disabled
+  cursor: default
+
+.v-advanced-date-picker--disabled .v-advanced-date-picker__day-cell::before
+  opacity: var(--v-disabled-opacity)
 
 .v-advanced-date-picker__day--selected-disabled
   opacity: 1
@@ -291,6 +366,17 @@
 .v-advanced-date-picker__day--selected:focus-visible
   background: var(--v-advanced-date-selected-bg)
   color: var(--v-advanced-date-selected-color)
+
+// Inside the filled circle, where the range background cannot swallow it.
+.v-advanced-date-picker__day--range-start::after,
+.v-advanced-date-picker__day--range-end::after,
+.v-advanced-date-picker__day--selected::after
+  inset: 3px
+
+.v-advanced-date-picker__day--range-start:focus-visible::after,
+.v-advanced-date-picker__day--range-end:focus-visible::after,
+.v-advanced-date-picker__day--selected:focus-visible::after
+  opacity: 1
 
 .v-advanced-date-picker__actions
   display: flex

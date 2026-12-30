@@ -467,6 +467,121 @@ describe('VAdvancedDatePicker', () => {
     })
   })
 
+  it('pairs months by calendar in the fullscreen dialog on tablets only', async () => {
+    const props = {
+      modelValue: null,
+      range: false,
+      month: 2,
+      year: 2026,
+      months: 2,
+      min: new Date(2026, 2, 1),
+      mobilePresentation: 'fullscreen',
+    }
+    const paired = '.v-advanced-date-picker__months-track--paired'
+
+    await runWithWindowWidth(async () => {
+      const wrapper = render(VAdvancedDatePicker, { props })
+      expect(wrapper.find(paired).exists()).toBe(true)
+      const months = wrapper.findAll('.v-advanced-date-picker__month')
+      expect(
+        months.slice(0, 4).map((month) => [
+          month.attributes('data-month'),
+          month.classes('v-advanced-date-picker__month--second'),
+        ]),
+      ).toEqual([
+        ['2026-03-01', false],
+        ['2026-04-01', true],
+        ['2026-05-01', false],
+        ['2026-06-01', true],
+      ])
+      expect(
+        wrapper.find('.v-advanced-date-picker__month--lone').exists(),
+      ).toBe(false)
+
+      await wrapper.setProps({ months: 1 })
+      expect(wrapper.find(paired).exists()).toBe(false)
+      wrapper.unmount()
+    }, 820)
+
+    await runWithWindowWidth(() => {
+      const wrapper = render(VAdvancedDatePicker, { props })
+      expect(wrapper.find(paired).exists()).toBe(false)
+      wrapper.unmount()
+    })
+  })
+
+  it('keeps the second month of the top row as the displayed month', async () => {
+    // Two months per row, 400px high.
+    const offsetTop = vi
+      .spyOn(HTMLElement.prototype, 'offsetTop', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        const [year, month] = (this.dataset.month ?? '').split('-').map(Number)
+        return year ? ((year - 2026) * 6 + Math.ceil(month / 2)) * 400 : 0
+      })
+    const offsetHeight = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockReturnValue(400)
+
+    try {
+      await runWithWindowWidth(async () => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: {
+            modelValue: null,
+            range: false,
+            month: 3,
+            year: 2026,
+            months: 2,
+            min: new Date(2026, 0, 1),
+            mobilePresentation: 'fullscreen',
+          },
+          attachTo: document.body,
+        })
+        const container = wrapper.get('.v-advanced-date-picker__months')
+        const scrollTo = async (top: number) => {
+          container.element.scrollTop = top
+          await container.trigger('scroll')
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+          await wrapper.vm.$nextTick()
+        }
+
+        await scrollTo(805)
+        expect(wrapper.emitted('update:month')).toBeUndefined()
+
+        await scrollTo(1205)
+        expect(wrapper.emitted('update:month')?.at(-1)).toEqual([4])
+        wrapper.unmount()
+      }, 820)
+    } finally {
+      offsetTop.mockRestore()
+      offsetHeight.mockRestore()
+    }
+  })
+
+  it('centres a paired month whose neighbour has no selectable date', async () => {
+    await runWithWindowWidth(() => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          range: false,
+          month: 2,
+          year: 2026,
+          months: 2,
+          min: new Date(2026, 2, 1),
+          max: new Date(2026, 9, 31),
+          allowedDates: (date: unknown) =>
+            [2, 7, 8, 9].includes((date as Date).getMonth()),
+          mobilePresentation: 'fullscreen',
+        },
+      })
+      expect(
+        wrapper
+          .findAll('.v-advanced-date-picker__month--lone')
+          .map((month) => month.attributes('data-month')),
+      ).toEqual(['2026-03-01', '2026-08-01'])
+      wrapper.unmount()
+    }, 820)
+  })
+
   it('skips unavailable months in standalone mobile fullscreen rendering', async () => {
     await runWithWindowWidth(async () => {
       const wrapper = render(VAdvancedDatePicker, {
@@ -1018,6 +1133,28 @@ describe('VAdvancedDatePicker', () => {
     })
   }
 
+  it('fades days when disabled but keeps a readonly range legible', () => {
+    const faded = (state: Record<string, boolean>) => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 8)],
+          max: new Date(2026, 0, 20),
+          ...state,
+        },
+      })
+      const result = ['2026-01-06', '2026-01-25'].map((date) =>
+        wrapper
+          .get(`[data-date="${date}"]`)
+          .classes('v-advanced-date-picker__day--disabled'),
+      )
+      wrapper.unmount()
+      return result
+    }
+
+    expect(faded({ readonly: true })).toEqual([false, true])
+    expect(faded({ disabled: true })).toEqual([true, true])
+  })
+
   it('disables presets that violate start or end constraints', async () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {
@@ -1035,15 +1172,106 @@ describe('VAdvancedDatePicker', () => {
       },
     })
 
-    expect(wrapper.find('.v-advanced-date-picker__preset').classes()).toContain(
-      'v-list-item--disabled',
-    )
+    expect(
+      wrapper.find('.v-advanced-date-picker__preset').attributes('disabled'),
+    ).toBeDefined()
 
     await wrapper.find('.v-advanced-date-picker__preset').trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     expect(wrapper.emitted('presetSelect')).toBeUndefined()
   })
+
+  it.each([
+    { width: 1440, tag: 'DIV', row: false },
+    { width: 390, tag: 'BUTTON', row: true },
+  ])(
+    'renders presets for a $width px wide screen',
+    async ({ width, tag, row }) => {
+      await runWithWindowWidth(async () => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: {
+            modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+            presets: [
+              {
+                label: 'Active',
+                value: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+              },
+              {
+                label: 'Other',
+                value: [new Date(2026, 0, 12), new Date(2026, 0, 16)],
+              },
+            ],
+          },
+        })
+        const presets = wrapper.findAll('.v-advanced-date-picker__preset')
+
+        expect(presets.map((preset) => preset.element.tagName)).toEqual([
+          tag,
+          tag,
+        ])
+        expect(wrapper.find('.v-slide-group').exists()).toBe(row)
+        if (row) {
+          expect(
+            presets.map((preset) => preset.attributes('aria-pressed')),
+          ).toEqual(['true', 'false'])
+        }
+
+        await presets[1].trigger('click')
+
+        expect(wrapper.emitted('presetSelect')).toHaveLength(1)
+        wrapper.unmount()
+      }, width)
+    },
+  )
+
+  it('starts on the displayed month instead of the one rendered above it on mobile', async () => {
+    await runWithWindowWidth(async () => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          month: 2,
+          year: 2026,
+          mobilePresentation: 'fullscreen',
+        },
+        attachTo: document.body,
+      })
+
+      try {
+        expect(monthLabels(wrapper)[0]).toBe('February 2026')
+        expect(wrapper.findAll('button[tabindex="0"][data-date]')).toHaveLength(
+          1,
+        )
+        expect(
+          wrapper
+            .get('button[tabindex="0"][data-date]')
+            .attributes('data-date'),
+        ).toBe('2026-03-01')
+      } finally {
+        wrapper.unmount()
+      }
+    })
+  })
+
+  it.each([
+    { title: 'Travel dates', showPresets: true, dividers: 1 },
+    { title: 'Travel dates', showPresets: false, dividers: 0 },
+    { title: undefined, showPresets: true, dividers: 0 },
+  ])(
+    'separates the title $title from the body with presets $showPresets',
+    async ({ dividers, ...props }) => {
+      await runWithWindowWidth(() => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: { modelValue: null, ...props },
+        })
+
+        expect(
+          wrapper.findAll('.v-advanced-date-picker > .v-divider'),
+        ).toHaveLength(dividers)
+        wrapper.unmount()
+      }, 1440)
+    },
+  )
 
   it('hides adjacent month days from the visible grids', () => {
     const wrapper = render(VAdvancedDatePicker, {

@@ -45,11 +45,11 @@ describe('Sass variables', () => {
     expect(dayRule).toContain('font-weight: 500;')
     expect(selectedDisabledRule).toContain('opacity: 1;')
     expect(weekdayRule).toContain(
-      'color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 30%, rgb(var(--v-theme-on-surface-variant)) 40%);',
+      'color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));',
     )
     expect(weekdayRule).not.toContain('opacity:')
     expect(weekNumberRule).toContain(
-      'color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 30%, rgb(var(--v-theme-on-surface-variant)) 40%);',
+      'color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));',
     )
     expect(weekNumberRule).not.toContain('opacity:')
   })

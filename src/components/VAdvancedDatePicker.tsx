@@ -9,7 +9,13 @@ import {
   watch,
 } from 'vue'
 
-import { VBtn, VCard, VDivider } from 'vuetify/components'
+import {
+  VBtn,
+  VCard,
+  VDivider,
+  VToolbar,
+  VToolbarTitle,
+} from 'vuetify/components'
 import { useDate, useDisplay } from 'vuetify'
 
 import { useAdvancedDateGrid } from '@/composables/useAdvancedDateGrid'
@@ -100,6 +106,14 @@ export const VAdvancedDatePicker = defineComponent({
     const isMobileFullscreen = computed(
       () => isMobileScroll.value && props.mobilePresentation === 'fullscreen',
     )
+    // Tablets have room for two months next to each other in the dialog.
+    const mobileColumns = computed(() =>
+      isMobileFullscreen.value &&
+      monthsRef.value > 1 &&
+      display.width.value >= 768
+        ? 2
+        : 1,
+    )
     const navigationMonthsRef = computed(() =>
       isMobileScroll.value ? 1 : monthsRef.value,
     )
@@ -163,6 +177,7 @@ export const VAdvancedDatePicker = defineComponent({
       selectionChangeOrigin,
       isMobileScroll,
       isMobileFullscreen,
+      columns: mobileColumns,
       months: monthsRef,
       selection: model.normalized,
     })
@@ -308,9 +323,11 @@ export const VAdvancedDatePicker = defineComponent({
     const focus = useAdvancedDatePickerFocus({
       adapter,
       months: grid.months,
+      displayedMonth: navigation.displayedMonth,
       selection: model.normalized,
       selectionTargetField: toRef(props, 'selectionTargetField'),
       firstDayOfWeek: toRef(props, 'firstDayOfWeek'),
+      openedByPress: toRef(props, 'openedByPress'),
       containerRef: mobileWindow.containerRef,
       monthsTrackRef: mobileWindow.monthsTrackRef,
       ensureDateVisible,
@@ -382,7 +399,7 @@ export const VAdvancedDatePicker = defineComponent({
       async () => {
         await nextTick()
         focus.refreshDayButtons()
-        mobileWindow.handleMonthsRendered()
+        await mobileWindow.handleMonthsRendered()
       },
       { immediate: true },
     )
@@ -547,8 +564,44 @@ export const VAdvancedDatePicker = defineComponent({
       void scrollToAdjacentMonth(1)
     }
 
+    // A fullscreen dialog has no outside area to click, so it carries its own
+    // way out next to the title.
+    function renderFullscreenToolbar() {
+      const title = pickerTitle.value || props.fullscreenTitle
+
+      return (
+        <VToolbar class="v-advanced-date-picker__toolbar" tag="div">
+          <VBtn
+            {...({
+              class: 'v-advanced-date-picker__close',
+              icon: '$close',
+              'aria-label': tDateInputAdvanced('actions.cancel'),
+              onClick: model.cancel,
+            } as any)}
+          />
+          {title ? (
+            <VToolbarTitle>
+              <span class="v-advanced-date-picker__title">{title}</span>
+            </VToolbarTitle>
+          ) : null}
+        </VToolbar>
+      )
+    }
+
+    const hasPresets = computed(
+      () =>
+        props.showPresets && props.range && !!presetRanges.presets.value.length,
+    )
+
+    function renderTitle() {
+      if (isMobileFullscreen.value) return renderFullscreenToolbar()
+      if (!pickerTitle.value) return null
+
+      return <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
+    }
+
     expose({
-      focusDate: focus.focusDate,
+      focusDate: (date: unknown) => focus.focusDate(date),
       focusActiveDate: focus.focusActiveDate,
       prevMonth,
       nextMonth,
@@ -564,11 +617,12 @@ export const VAdvancedDatePicker = defineComponent({
             'v-advanced-date-picker--mobile-fullscreen':
               isMobileFullscreen.value,
             'v-advanced-date-picker--mobile-scroll': isMobileScroll.value,
+            'v-advanced-date-picker--disabled': props.disabled,
           },
         ]}
         theme={props.theme}
-        rounded={props.rounded}
-        border={props.border}
+        rounded={isMobileFullscreen.value ? 0 : props.rounded}
+        border={isMobileFullscreen.value ? false : props.border}
         variant={props.variant}
         elevation={props.elevation}
         width={props.width}
@@ -583,22 +637,26 @@ export const VAdvancedDatePicker = defineComponent({
           {[liveText.value, gapAnnouncement.value].filter(Boolean).join('. ')}
         </div>
 
-        {pickerTitle.value ? (
-          <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
-        ) : null}
+        {renderTitle()}
 
         {slots.header ? (
           <div class="v-advanced-date-picker__header">{slots.header()}</div>
         ) : null}
 
+        {/* What heads both columns should not read as a preset heading. */}
+        {hasPresets.value &&
+        !display.mobile.value &&
+        (pickerTitle.value || slots.header) ? (
+          <VDivider />
+        ) : null}
+
         <div class="v-advanced-date-picker__body">
-          {props.showPresets &&
-          props.range &&
-          presetRanges.presets.value.length ? (
+          {hasPresets.value ? (
             <>
               <VAdvancedDatePresets
                 presets={presetRanges.presets.value}
                 disabled={disabledRef.value}
+                stacked={display.mobile.value}
                 isActive={presetRanges.isPresetActive}
                 isDisabled={presetRanges.isPresetDisabled}
                 onSelect={handlePresetSelect}
@@ -661,7 +719,8 @@ export const VAdvancedDatePicker = defineComponent({
                       <VAdvancedDateMonth
                         key={month.key}
                         month={month}
-                        disabled={disabledRef.value}
+                        disabled={props.disabled}
+                        readonly={props.readonly}
                         activeDateKey={focus.activeDateKey.value}
                         showWeekNumbers={props.showWeekNumbers}
                         onSelect={handleSelectDate}
@@ -677,7 +736,13 @@ export const VAdvancedDatePicker = defineComponent({
             ) : (
               <div
                 ref={mobileWindow.setMonthsTrackRef}
-                class="v-advanced-date-picker__months-track"
+                class={[
+                  'v-advanced-date-picker__months-track',
+                  {
+                    'v-advanced-date-picker__months-track--paired':
+                      mobileColumns.value > 1,
+                  },
+                ]}
               >
                 {grid.months.value.map((month) => (
                   <Fragment key={month.key}>
@@ -697,8 +762,15 @@ export const VAdvancedDatePicker = defineComponent({
                     ) : null}
                     <VAdvancedDateMonth
                       key={month.key}
+                      class={{
+                        'v-advanced-date-picker__month--second':
+                          adapter.getMonth(month.date) % 2 === 1,
+                        'v-advanced-date-picker__month--lone':
+                          mobileWindow.loneMonthKeys.value.has(month.key),
+                      }}
                       month={month}
-                      disabled={disabledRef.value}
+                      disabled={props.disabled}
+                      readonly={props.readonly}
                       activeDateKey={focus.activeDateKey.value}
                       showWeekNumbers={props.showWeekNumbers}
                       onSelect={handleSelectDate}

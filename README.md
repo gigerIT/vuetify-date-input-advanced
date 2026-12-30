@@ -248,6 +248,10 @@ type PresetRange<TDate> = {
 
 If `preset.slot` is `"highlight"`, the picker looks for a `preset-highlight` slot before falling back to `preset`.
 
+Desktop pickers list the presets beside the calendar. Below Vuetify's mobile
+breakpoint they become one horizontally scrollable row of `VChip`s above it, so
+keep custom `preset` slot content short enough for a single line there.
+
 Presets that violate the active date constraints are rendered disabled and do not emit `presetSelect`.
 
 Example:
@@ -454,7 +458,12 @@ keyboard-suppression behavior still applies to built-in range fields.
 - Mobile, non-inline: picker inside fullscreen `VDialog`
 - `inline`: picker rendered directly with no overlay
 
+The fullscreen dialog starts with a `VToolbar`. It shows the picker `title`, or the
+field `label` without one, and a close button that cancels like `Cancel` in the
+footer: it discards the draft and emits `cancel`.
+
 On mobile, the picker switches to a vertically scrollable, windowed month list instead of desktop-style prev/next nav buttons.
+From 768px, the fullscreen dialog shows two months side by side unless `months` is `1`.
 The built-in mobile fullscreen activator fields suppress control focus on press
 and become readonly while the dialog is opening or open to avoid showing the
 touchscreen keyboard. Custom `activator` slots own their own mobile focus and
