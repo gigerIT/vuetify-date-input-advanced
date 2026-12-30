@@ -248,6 +248,10 @@ type PresetRange<TDate> = {
 
 If `preset.slot` is `"highlight"`, the picker looks for a `preset-highlight` slot before falling back to `preset`.
 
+Desktop pickers list the presets beside the calendar. Below Vuetify's mobile
+breakpoint they become one horizontally scrollable row of `VChip`s above it, so
+keep custom `preset` slot content short enough for a single line there.
+
 Presets that violate the active date constraints are rendered disabled and do not emit `presetSelect`.
 
 Example:

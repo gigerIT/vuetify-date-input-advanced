@@ -1035,15 +1035,58 @@ describe('VAdvancedDatePicker', () => {
       },
     })
 
-    expect(wrapper.find('.v-advanced-date-picker__preset').classes()).toContain(
-      'v-list-item--disabled',
-    )
+    expect(
+      wrapper.find('.v-advanced-date-picker__preset').attributes('disabled'),
+    ).toBeDefined()
 
     await wrapper.find('.v-advanced-date-picker__preset').trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     expect(wrapper.emitted('presetSelect')).toBeUndefined()
   })
+
+  it.each([
+    { width: 1440, tag: 'DIV', row: false },
+    { width: 390, tag: 'BUTTON', row: true },
+  ])(
+    'renders presets for a $width px wide screen',
+    async ({ width, tag, row }) => {
+      await runWithWindowWidth(async () => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: {
+            modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+            presets: [
+              {
+                label: 'Active',
+                value: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+              },
+              {
+                label: 'Other',
+                value: [new Date(2026, 0, 12), new Date(2026, 0, 16)],
+              },
+            ],
+          },
+        })
+        const presets = wrapper.findAll('.v-advanced-date-picker__preset')
+
+        expect(presets.map((preset) => preset.element.tagName)).toEqual([
+          tag,
+          tag,
+        ])
+        expect(wrapper.find('.v-slide-group').exists()).toBe(row)
+        if (row) {
+          expect(
+            presets.map((preset) => preset.attributes('aria-pressed')),
+          ).toEqual(['true', 'false'])
+        }
+
+        await presets[1].trigger('click')
+
+        expect(wrapper.emitted('presetSelect')).toHaveLength(1)
+        wrapper.unmount()
+      }, width)
+    },
+  )
 
   it('hides adjacent month days from the visible grids', () => {
     const wrapper = render(VAdvancedDatePicker, {

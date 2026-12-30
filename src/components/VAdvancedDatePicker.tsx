@@ -599,6 +599,7 @@ export const VAdvancedDatePicker = defineComponent({
               <VAdvancedDatePresets
                 presets={presetRanges.presets.value}
                 disabled={disabledRef.value}
+                stacked={display.mobile.value}
                 isActive={presetRanges.isPresetActive}
                 isDisabled={presetRanges.isPresetDisabled}
                 onSelect={handlePresetSelect}
