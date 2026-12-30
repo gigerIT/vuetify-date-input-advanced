@@ -463,6 +463,7 @@ field `label` without one, and a close button that cancels like `Cancel` in the
 footer: it discards the draft and emits `cancel`.
 
 On mobile, the picker switches to a vertically scrollable, windowed month list instead of desktop-style prev/next nav buttons.
+From 768px, the fullscreen dialog shows two months side by side unless `months` is `1`.
 The built-in mobile fullscreen activator fields suppress control focus on press
 and become readonly while the dialog is opening or open to avoid showing the
 touchscreen keyboard. Custom `activator` slots own their own mobile focus and

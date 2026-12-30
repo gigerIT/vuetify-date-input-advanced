@@ -106,6 +106,14 @@ export const VAdvancedDatePicker = defineComponent({
     const isMobileFullscreen = computed(
       () => isMobileScroll.value && props.mobilePresentation === 'fullscreen',
     )
+    // Tablets have room for two months next to each other in the dialog.
+    const mobileColumns = computed(() =>
+      isMobileFullscreen.value &&
+      monthsRef.value > 1 &&
+      display.width.value >= 768
+        ? 2
+        : 1,
+    )
     const navigationMonthsRef = computed(() =>
       isMobileScroll.value ? 1 : monthsRef.value,
     )
@@ -169,6 +177,7 @@ export const VAdvancedDatePicker = defineComponent({
       selectionChangeOrigin,
       isMobileScroll,
       isMobileFullscreen,
+      columns: mobileColumns,
       months: monthsRef,
       selection: model.normalized,
     })
@@ -725,7 +734,13 @@ export const VAdvancedDatePicker = defineComponent({
             ) : (
               <div
                 ref={mobileWindow.setMonthsTrackRef}
-                class="v-advanced-date-picker__months-track"
+                class={[
+                  'v-advanced-date-picker__months-track',
+                  {
+                    'v-advanced-date-picker__months-track--paired':
+                      mobileColumns.value > 1,
+                  },
+                ]}
               >
                 {grid.months.value.map((month) => (
                   <Fragment key={month.key}>
@@ -745,6 +760,12 @@ export const VAdvancedDatePicker = defineComponent({
                     ) : null}
                     <VAdvancedDateMonth
                       key={month.key}
+                      class={{
+                        'v-advanced-date-picker__month--second':
+                          adapter.getMonth(month.date) % 2 === 1,
+                        'v-advanced-date-picker__month--lone':
+                          mobileWindow.loneMonthKeys.value.has(month.key),
+                      }}
                       month={month}
                       disabled={disabledRef.value}
                       activeDateKey={focus.activeDateKey.value}

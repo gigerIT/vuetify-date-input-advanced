@@ -467,6 +467,121 @@ describe('VAdvancedDatePicker', () => {
     })
   })
 
+  it('pairs months by calendar in the fullscreen dialog on tablets only', async () => {
+    const props = {
+      modelValue: null,
+      range: false,
+      month: 2,
+      year: 2026,
+      months: 2,
+      min: new Date(2026, 2, 1),
+      mobilePresentation: 'fullscreen',
+    }
+    const paired = '.v-advanced-date-picker__months-track--paired'
+
+    await runWithWindowWidth(async () => {
+      const wrapper = render(VAdvancedDatePicker, { props })
+      expect(wrapper.find(paired).exists()).toBe(true)
+      const months = wrapper.findAll('.v-advanced-date-picker__month')
+      expect(
+        months.slice(0, 4).map((month) => [
+          month.attributes('data-month'),
+          month.classes('v-advanced-date-picker__month--second'),
+        ]),
+      ).toEqual([
+        ['2026-03-01', false],
+        ['2026-04-01', true],
+        ['2026-05-01', false],
+        ['2026-06-01', true],
+      ])
+      expect(
+        wrapper.find('.v-advanced-date-picker__month--lone').exists(),
+      ).toBe(false)
+
+      await wrapper.setProps({ months: 1 })
+      expect(wrapper.find(paired).exists()).toBe(false)
+      wrapper.unmount()
+    }, 820)
+
+    await runWithWindowWidth(() => {
+      const wrapper = render(VAdvancedDatePicker, { props })
+      expect(wrapper.find(paired).exists()).toBe(false)
+      wrapper.unmount()
+    })
+  })
+
+  it('keeps the second month of the top row as the displayed month', async () => {
+    // Two months per row, 400px high.
+    const offsetTop = vi
+      .spyOn(HTMLElement.prototype, 'offsetTop', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        const [year, month] = (this.dataset.month ?? '').split('-').map(Number)
+        return year ? ((year - 2026) * 6 + Math.ceil(month / 2)) * 400 : 0
+      })
+    const offsetHeight = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockReturnValue(400)
+
+    try {
+      await runWithWindowWidth(async () => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: {
+            modelValue: null,
+            range: false,
+            month: 3,
+            year: 2026,
+            months: 2,
+            min: new Date(2026, 0, 1),
+            mobilePresentation: 'fullscreen',
+          },
+          attachTo: document.body,
+        })
+        const container = wrapper.get('.v-advanced-date-picker__months')
+        const scrollTo = async (top: number) => {
+          container.element.scrollTop = top
+          await container.trigger('scroll')
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+          await wrapper.vm.$nextTick()
+        }
+
+        await scrollTo(805)
+        expect(wrapper.emitted('update:month')).toBeUndefined()
+
+        await scrollTo(1205)
+        expect(wrapper.emitted('update:month')?.at(-1)).toEqual([4])
+        wrapper.unmount()
+      }, 820)
+    } finally {
+      offsetTop.mockRestore()
+      offsetHeight.mockRestore()
+    }
+  })
+
+  it('centres a paired month whose neighbour has no selectable date', async () => {
+    await runWithWindowWidth(() => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          range: false,
+          month: 2,
+          year: 2026,
+          months: 2,
+          min: new Date(2026, 2, 1),
+          max: new Date(2026, 9, 31),
+          allowedDates: (date: unknown) =>
+            [2, 7, 8, 9].includes((date as Date).getMonth()),
+          mobilePresentation: 'fullscreen',
+        },
+      })
+      expect(
+        wrapper
+          .findAll('.v-advanced-date-picker__month--lone')
+          .map((month) => month.attributes('data-month')),
+      ).toEqual(['2026-03-01', '2026-08-01'])
+      wrapper.unmount()
+    }, 820)
+  })
+
   it('skips unavailable months in standalone mobile fullscreen rendering', async () => {
     await runWithWindowWidth(async () => {
       const wrapper = render(VAdvancedDatePicker, {

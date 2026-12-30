@@ -115,6 +115,33 @@
   inline-size: 100%
   min-inline-size: 0
 
+// Tablets get the fullscreen dialog too: keep a week readable as one row there.
+.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__months-track
+  max-inline-size: calc(var(--v-advanced-date-cell-size) * 11)
+  margin-inline: auto
+
+// Two months side by side where they fit. Each calendar month has a fixed
+// column, so loading earlier months never moves one to the other side.
+.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__months-track--paired
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  column-gap: calc(var(--v-advanced-date-gap) * 1.5)
+  max-inline-size: calc(var(--v-advanced-date-cell-size) * 18)
+
+  > *
+    grid-column: 1 / -1
+
+  > .v-advanced-date-picker__month
+    grid-column: 1
+
+  > .v-advanced-date-picker__month--second
+    grid-column: 2
+
+  > .v-advanced-date-picker__month--lone
+    grid-column: 1 / -1
+    justify-self: center
+    inline-size: calc(50% - var(--v-advanced-date-gap) * .75)
+
 .v-advanced-date-picker__calendar-slide-enter-active,
 .v-advanced-date-picker__calendar-slide-leave-active,
 .v-advanced-date-picker__calendar-slide-reverse-enter-active,
