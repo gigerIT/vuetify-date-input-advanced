@@ -15,6 +15,7 @@ export const VAdvancedDateMonth = defineComponent({
       required: true,
     },
     disabled: Boolean,
+    readonly: Boolean,
     activeDateKey: {
       type: String,
       default: '',
@@ -84,7 +85,8 @@ export const VAdvancedDateMonth = defineComponent({
               ) : null}
 
               {week.days.map((day) => {
-                const disabled = props.disabled || day.disabled
+                const disabled =
+                  props.disabled || props.readonly || day.disabled
                 const selectedDisabled =
                   !props.disabled && day.disabled && day.selected
                 const dayProps = {
@@ -93,7 +95,8 @@ export const VAdvancedDateMonth = defineComponent({
                     'v-advanced-date-picker__day',
                     {
                       'v-advanced-date-picker__day--outside': day.outside,
-                      'v-advanced-date-picker__day--disabled': disabled,
+                      'v-advanced-date-picker__day--disabled':
+                        props.disabled || day.disabled,
                       'v-advanced-date-picker__day--today': day.today,
                       'v-advanced-date-picker__day--selected': day.selected,
                       'v-advanced-date-picker__day--selected-disabled':

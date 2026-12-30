@@ -1133,6 +1133,28 @@ describe('VAdvancedDatePicker', () => {
     })
   }
 
+  it('fades days when disabled but keeps a readonly range legible', () => {
+    const faded = (state: Record<string, boolean>) => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 8)],
+          max: new Date(2026, 0, 20),
+          ...state,
+        },
+      })
+      const result = ['2026-01-06', '2026-01-25'].map((date) =>
+        wrapper
+          .get(`[data-date="${date}"]`)
+          .classes('v-advanced-date-picker__day--disabled'),
+      )
+      wrapper.unmount()
+      return result
+    }
+
+    expect(faded({ readonly: true })).toEqual([false, true])
+    expect(faded({ disabled: true })).toEqual([true, true])
+  })
+
   it('disables presets that violate start or end constraints', async () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {

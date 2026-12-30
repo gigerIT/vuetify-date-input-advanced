@@ -340,6 +340,12 @@
   opacity: $advanced-date-picker-day-disabled-opacity
   cursor: default
 
+.v-advanced-date-picker__day:disabled
+  cursor: default
+
+.v-advanced-date-picker--disabled .v-advanced-date-picker__day-cell::before
+  opacity: var(--v-disabled-opacity)
+
 .v-advanced-date-picker__day--selected-disabled
   opacity: 1
 

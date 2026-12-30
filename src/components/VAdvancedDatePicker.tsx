@@ -617,6 +617,7 @@ export const VAdvancedDatePicker = defineComponent({
             'v-advanced-date-picker--mobile-fullscreen':
               isMobileFullscreen.value,
             'v-advanced-date-picker--mobile-scroll': isMobileScroll.value,
+            'v-advanced-date-picker--disabled': props.disabled,
           },
         ]}
         theme={props.theme}
@@ -718,7 +719,8 @@ export const VAdvancedDatePicker = defineComponent({
                       <VAdvancedDateMonth
                         key={month.key}
                         month={month}
-                        disabled={disabledRef.value}
+                        disabled={props.disabled}
+                        readonly={props.readonly}
                         activeDateKey={focus.activeDateKey.value}
                         showWeekNumbers={props.showWeekNumbers}
                         onSelect={handleSelectDate}
@@ -767,7 +769,8 @@ export const VAdvancedDatePicker = defineComponent({
                           mobileWindow.loneMonthKeys.value.has(month.key),
                       }}
                       month={month}
-                      disabled={disabledRef.value}
+                      disabled={props.disabled}
+                      readonly={props.readonly}
                       activeDateKey={focus.activeDateKey.value}
                       showWeekNumbers={props.showWeekNumbers}
                       onSelect={handleSelectDate}
