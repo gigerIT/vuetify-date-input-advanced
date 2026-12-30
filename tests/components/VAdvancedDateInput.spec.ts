@@ -540,6 +540,32 @@ describe('VAdvancedDateInput', () => {
     }
   })
 
+  it.each([
+    ['error messages', { errorMessages: 'Already booked' }],
+    ['a failing rule', { rules: [() => 'Already booked'] }],
+  ])('marks both range fields for %s', async (_case, extraProps) => {
+    const wrapper = render(VAdvancedDateInput, {
+      props: {
+        modelValue: [new Date(2026, 0, 5), new Date(2026, 0, 9)],
+        ...extraProps,
+      },
+    })
+
+    await (
+      wrapper.vm as unknown as AdvancedDateInputPublicInstance<Date>
+    ).validate()
+    await wrapper.vm.$nextTick()
+
+    const fields = wrapper.findAll('.v-advanced-date-input__range-field')
+
+    expect(wrapper.text()).toContain('Already booked')
+    expect(fields).toHaveLength(2)
+    expect(
+      fields.every((field) => field.classes().includes('v-input--error')),
+    ).toBe(true)
+    wrapper.unmount()
+  })
+
   it('offers a titled way out of the mobile fullscreen dialog', async () => {
     const originalWidth = window.innerWidth
 
