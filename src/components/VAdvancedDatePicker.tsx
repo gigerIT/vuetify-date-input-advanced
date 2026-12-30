@@ -579,12 +579,16 @@ export const VAdvancedDatePicker = defineComponent({
       )
     }
 
+    const hasPresets = computed(
+      () =>
+        props.showPresets && props.range && !!presetRanges.presets.value.length,
+    )
+
     function renderTitle() {
       if (isMobileFullscreen.value) return renderFullscreenToolbar()
+      if (!pickerTitle.value) return null
 
-      return pickerTitle.value ? (
-        <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
-      ) : null
+      return <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
     }
 
     expose({
@@ -629,10 +633,15 @@ export const VAdvancedDatePicker = defineComponent({
           <div class="v-advanced-date-picker__header">{slots.header()}</div>
         ) : null}
 
+        {/* What heads both columns should not read as a preset heading. */}
+        {hasPresets.value &&
+        !display.mobile.value &&
+        (pickerTitle.value || slots.header) ? (
+          <VDivider />
+        ) : null}
+
         <div class="v-advanced-date-picker__body">
-          {props.showPresets &&
-          props.range &&
-          presetRanges.presets.value.length ? (
+          {hasPresets.value ? (
             <>
               <VAdvancedDatePresets
                 presets={presetRanges.presets.value}

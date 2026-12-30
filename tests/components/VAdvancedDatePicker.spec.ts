@@ -1116,6 +1116,26 @@ describe('VAdvancedDatePicker', () => {
     })
   })
 
+  it.each([
+    { title: 'Travel dates', showPresets: true, dividers: 1 },
+    { title: 'Travel dates', showPresets: false, dividers: 0 },
+    { title: undefined, showPresets: true, dividers: 0 },
+  ])(
+    'separates the title $title from the body with presets $showPresets',
+    async ({ dividers, ...props }) => {
+      await runWithWindowWidth(() => {
+        const wrapper = render(VAdvancedDatePicker, {
+          props: { modelValue: null, ...props },
+        })
+
+        expect(
+          wrapper.findAll('.v-advanced-date-picker > .v-divider'),
+        ).toHaveLength(dividers)
+        wrapper.unmount()
+      }, 1440)
+    },
+  )
+
   it('hides adjacent month days from the visible grids', () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {

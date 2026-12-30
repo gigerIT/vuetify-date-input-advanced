@@ -23,7 +23,7 @@ $advanced-date-picker-title-font-weight: 600 !default
 $advanced-date-picker-title-line-height: 1.5 !default
 $advanced-date-picker-title-months-padding-top: 12px !default
 $advanced-date-picker-title-nav-offset: 30px !default
-$advanced-date-picker-title-presets-padding-top: 8px !default
+$advanced-date-picker-title-presets-padding-top: 12px !default
 $advanced-date-picker-header-padding: 12px 20px 0 !default
 $advanced-date-picker-presets-padding: 12px !default
 $advanced-date-picker-months-padding: 18px 20px 20px !default
@@ -50,7 +50,8 @@ $advanced-date-picker-day-outside-color: rgb(var(--v-theme-on-surface-variant)) 
 $advanced-date-picker-day-disabled-opacity: 0.32 !default
 $advanced-date-picker-actions-gap: 8px !default
 $advanced-date-picker-actions-padding: 12px 16px !default
-$advanced-date-picker-preset-active-bg: color-mix(in srgb, var(--v-advanced-date-picker-color) 10%, transparent) !default
+// The active VListItem already tints itself with the accent color.
+$advanced-date-picker-preset-active-bg: transparent !default
 
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}

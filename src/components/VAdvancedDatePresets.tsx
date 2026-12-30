@@ -109,7 +109,9 @@ export const VAdvancedDatePresets = defineComponent({
               <VListItem
                 key={preset.label}
                 active={active}
+                color="var(--v-advanced-date-picker-color)"
                 disabled={disabled}
+                minHeight={32}
                 class="v-advanced-date-picker__preset"
                 onClick={onClick}
               >

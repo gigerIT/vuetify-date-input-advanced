@@ -32,6 +32,12 @@
   font-weight: $advanced-date-picker-title-font-weight
   line-height: $advanced-date-picker-title-line-height
 
+:is(.v-advanced-date-picker__title, .v-advanced-date-picker__header) + .v-divider
+  margin-block-start: 16px
+
+.v-advanced-date-picker__header:empty + .v-divider
+  display: none
+
 // The toolbar already spaces its title; let a long one use a second line.
 .v-advanced-date-picker__toolbar .v-advanced-date-picker__title
   display: block
@@ -48,13 +54,16 @@
 .v-advanced-date-picker__header:empty
   display: none
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__months
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__months,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__months
   padding-top: $advanced-date-picker-title-months-padding-top
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__nav
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__nav,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__nav
   inset-block-start: $advanced-date-picker-title-nav-offset
 
-.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__presets
+.v-advanced-date-picker__title + .v-advanced-date-picker__body .v-advanced-date-picker__presets,
+.v-advanced-date-picker__title + .v-divider + .v-advanced-date-picker__body .v-advanced-date-picker__presets
   padding-top: $advanced-date-picker-title-presets-padding-top
 
 .v-advanced-date-picker--stacked .v-advanced-date-picker__body
