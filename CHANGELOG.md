@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.7.0](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.2...v3.7.0) (2026-12-30)
+
+
+### Features
+
+* **input:** add a toolbar with title and close button to the fullscreen dialog ([96d4aea](https://github.com/gigerIT/vuetify-date-input-advanced/commit/96d4aea003c52bd51362a04b8c253a6516a9943e))
+* **input:** show two months side by side in the fullscreen dialog on tablets ([691a3e5](https://github.com/gigerIT/vuetify-date-input-advanced/commit/691a3e537ae7c0c3d17bf88320cc6c93b9ca8a12))
+* **picker:** fit the desktop preset list to the calendar and separate the title; `$advanced-date-picker-preset-active-bg` now defaults to transparent and `$advanced-date-picker-title-presets-padding-top` to 12px ([3027ce9](https://github.com/gigerIT/vuetify-date-input-advanced/commit/3027ce9fdaf822460fef5e00f96ba8e1c656db7c))
+* **picker:** show presets on phones as a scrollable row of chips; CSS and tests that target preset list items there must target `.v-chip` ([c0738ab](https://github.com/gigerIT/vuetify-date-input-advanced/commit/c0738ab0a30ee968b894b5171b40da931eb04133))
+* refine the look of the picker and input on phones, tablets and desktop ([8450e05](https://github.com/gigerIT/vuetify-date-input-advanced/commit/8450e05728bc8cfa0a84a5a039c7ed863d3d4cd2))
+
+
+### Bug Fixes
+
+* **input:** open the mobile month list on the right month, without a focus ring after a tap ([3289921](https://github.com/gigerIT/vuetify-date-input-advanced/commit/3289921896da14a3be068017bfbc5d8f6661eca3))
+* **input:** show the range input as one field, including its error state, messages and all variants ([d102f8a](https://github.com/gigerIT/vuetify-date-input-advanced/commit/d102f8a95ec08d782ebc85e2496fd74b05b4309a))
+* **picker:** close the range strip round like VDatePicker and fit days on small phones; `$advanced-date-picker-weekday-gap` now defaults to 0 ([4366d4d](https://github.com/gigerIT/vuetify-date-input-advanced/commit/4366d4d112312d4b1ec8bdf6c8b72ab515aef432))
+* **picker:** keep the dates of a readonly picker readable and fade the range of a disabled one ([f68bcb9](https://github.com/gigerIT/vuetify-date-input-advanced/commit/f68bcb9eb2c39525cecfbfdffbd5217dbed48307))
+* **picker:** make weekday letters readable and keyboard focus on days visible; `$advanced-date-picker-week-label-color` now defaults to medium emphasis ([e51fa21](https://github.com/gigerIT/vuetify-date-input-advanced/commit/e51fa21cf1f47f391d9641c25e1c4575cc25fa67))
+
 ## [3.6.2](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.1...v3.6.2) (2026-12-27)
 
 
