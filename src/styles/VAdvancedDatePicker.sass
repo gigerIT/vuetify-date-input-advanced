@@ -272,6 +272,19 @@
   background: $advanced-date-picker-day-hover-bg
   outline: none
 
+// VBtn's focus ring, at a contrast that marks one day among many.
+.v-advanced-date-picker__day::after
+  content: ''
+  position: absolute
+  inset: 0
+  border: 2px solid currentColor
+  border-radius: inherit
+  opacity: 0
+  pointer-events: none
+
+.v-advanced-date-picker__day:focus-visible::after
+  opacity: var(--v-medium-emphasis-opacity)
+
 .v-advanced-date-picker__day--outside
   color: $advanced-date-picker-day-outside-color
 
@@ -299,6 +312,17 @@
 .v-advanced-date-picker__day--selected:focus-visible
   background: var(--v-advanced-date-selected-bg)
   color: var(--v-advanced-date-selected-color)
+
+// Inside the filled circle, where the range background cannot swallow it.
+.v-advanced-date-picker__day--range-start::after,
+.v-advanced-date-picker__day--range-end::after,
+.v-advanced-date-picker__day--selected::after
+  inset: 3px
+
+.v-advanced-date-picker__day--range-start:focus-visible::after,
+.v-advanced-date-picker__day--range-end:focus-visible::after,
+.v-advanced-date-picker__day--selected:focus-visible::after
+  opacity: 1
 
 .v-advanced-date-picker__actions
   display: flex
