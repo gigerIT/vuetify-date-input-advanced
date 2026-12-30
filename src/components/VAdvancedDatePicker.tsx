@@ -314,9 +314,11 @@ export const VAdvancedDatePicker = defineComponent({
     const focus = useAdvancedDatePickerFocus({
       adapter,
       months: grid.months,
+      displayedMonth: navigation.displayedMonth,
       selection: model.normalized,
       selectionTargetField: toRef(props, 'selectionTargetField'),
       firstDayOfWeek: toRef(props, 'firstDayOfWeek'),
+      openedByPress: toRef(props, 'openedByPress'),
       containerRef: mobileWindow.containerRef,
       monthsTrackRef: mobileWindow.monthsTrackRef,
       ensureDateVisible,
@@ -388,7 +390,7 @@ export const VAdvancedDatePicker = defineComponent({
       async () => {
         await nextTick()
         focus.refreshDayButtons()
-        mobileWindow.handleMonthsRendered()
+        await mobileWindow.handleMonthsRendered()
       },
       { immediate: true },
     )
@@ -586,7 +588,7 @@ export const VAdvancedDatePicker = defineComponent({
     }
 
     expose({
-      focusDate: focus.focusDate,
+      focusDate: (date: unknown) => focus.focusDate(date),
       focusActiveDate: focus.focusActiveDate,
       prevMonth,
       nextMonth,

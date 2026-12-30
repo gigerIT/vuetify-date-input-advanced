@@ -541,6 +541,47 @@ describe('VAdvancedDateInput', () => {
   })
 
   it.each([
+    ['a press', 'mousedown', { focusVisible: false }],
+    ['Enter', 'keydown', undefined],
+  ])(
+    'asks for the matching focus ring when %s opens the mobile dialog',
+    async (_case, event, focusOptions) => {
+      const originalWidth = window.innerWidth
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 375,
+      })
+      window.dispatchEvent(new Event('resize'))
+
+      const focus = vi.spyOn(HTMLButtonElement.prototype, 'focus')
+      const wrapper = render(VAdvancedDateInput, {
+        props: { modelValue: new Date(2026, 0, 5), range: false },
+        attachTo: document.body,
+        global: { stubs: { VDialog: dialogStub } },
+      })
+
+      try {
+        await wrapper
+          .get(event === 'mousedown' ? '.v-field' : 'input')
+          .trigger(event, { key: 'Enter' })
+        await vi.waitFor(() => expect(focus).toHaveBeenCalled())
+
+        expect(focus).toHaveBeenLastCalledWith(focusOptions)
+      } finally {
+        wrapper.unmount()
+        focus.mockRestore()
+        Object.defineProperty(window, 'innerWidth', {
+          configurable: true,
+          writable: true,
+          value: originalWidth,
+        })
+        window.dispatchEvent(new Event('resize'))
+      }
+    },
+  )
+
+  it.each([
     ['error messages', { errorMessages: 'Already booked' }],
     ['a failing rule', { rules: [() => 'Already booked'] }],
   ])('marks both range fields for %s', async (_case, extraProps) => {

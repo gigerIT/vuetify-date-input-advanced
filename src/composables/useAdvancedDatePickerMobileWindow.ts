@@ -160,7 +160,16 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
       return
     }
 
-    const months = getMonthElements().slice(0, options.months.value)
+    // Fit the months the list opens on, not the earlier one rendered above.
+    const elements = getMonthElements()
+    const anchor = Math.max(
+      elements.findIndex(
+        (element) =>
+          element.dataset.month === pendingMobileScrollMonthKey.value,
+      ),
+      0,
+    )
+    const months = elements.slice(anchor, anchor + options.months.value)
     if (!months.length) return
 
     // Measure calendar offsets, which include gap indicators between months.
@@ -205,7 +214,17 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     const element = findMonthElement(dateKey(options.adapter, month))
     if (!container || !element) return
 
-    container.scrollTop = element.offsetTop
+    // Keep the container's own spacing above the label, but stay inside the gap
+    // so the month above does not count as the leading visible one.
+    const spacing = Math.min(
+      Number.parseFloat(getComputedStyle(container).paddingTop) || 0,
+      Number.parseFloat(
+        monthsTrackRef.value
+          ? getComputedStyle(monthsTrackRef.value).rowGap
+          : '0',
+      ) || 0,
+    )
+    container.scrollTop = Math.max(element.offsetTop - spacing, 0)
   }
 
   function syncDisplayedMonthFromScroll() {
@@ -327,10 +346,17 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
     })
   }
 
-  function handleMonthsRendered() {
-    measureMobileInlineHeight()
+  async function handleMonthsRendered() {
+    const previousHeight = mobileInlineHeight.value
+
+    if (pendingMobileScrollMonthKey.value || !previousHeight) {
+      measureMobileInlineHeight()
+    }
 
     if (!pendingMobileScrollMonthKey.value) return
+
+    // The measured height is what makes the inline list scrollable.
+    if (mobileInlineHeight.value !== previousHeight) await nextTick()
 
     const month = visibleMonths.value.find(
       (entry) =>
@@ -373,6 +399,14 @@ export function useAdvancedDatePickerMobileWindow<TDate>(options: {
 
       resetWindow(anchorMonth)
     },
+  )
+
+  watch(
+    options.months,
+    () => {
+      mobileInlineHeight.value = null
+    },
+    { flush: 'sync' },
   )
 
   watch(options.availability.constraints, () => {

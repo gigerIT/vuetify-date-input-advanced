@@ -1088,6 +1088,34 @@ describe('VAdvancedDatePicker', () => {
     },
   )
 
+  it('starts on the displayed month instead of the one rendered above it on mobile', async () => {
+    await runWithWindowWidth(async () => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          month: 2,
+          year: 2026,
+          mobilePresentation: 'fullscreen',
+        },
+        attachTo: document.body,
+      })
+
+      try {
+        expect(monthLabels(wrapper)[0]).toBe('February 2026')
+        expect(wrapper.findAll('button[tabindex="0"][data-date]')).toHaveLength(
+          1,
+        )
+        expect(
+          wrapper
+            .get('button[tabindex="0"][data-date]')
+            .attributes('data-date'),
+        ).toBe('2026-03-01')
+      } finally {
+        wrapper.unmount()
+      }
+    })
+  })
+
   it('hides adjacent month days from the visible grids', () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {

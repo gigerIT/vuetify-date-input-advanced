@@ -13,9 +13,11 @@ import { useRovingFocus } from './useRovingFocus'
 export function useAdvancedDatePickerFocus<TDate>(options: {
   adapter: AdvancedDateAdapter<TDate>
   months: Ref<AdvancedDateMonthData<TDate>[]>
+  displayedMonth: Ref<TDate>
   selection: Ref<NormalizedRange<TDate>>
   selectionTargetField: Ref<AdvancedDateInputField | null>
   firstDayOfWeek: Ref<number | string | undefined>
+  openedByPress: Ref<boolean>
   containerRef: Ref<HTMLElement | null>
   monthsTrackRef: Ref<HTMLElement | null>
   ensureDateVisible: (date: TDate) => Promise<void>
@@ -32,8 +34,15 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
     const dateByKey = new Map<string, TDate>()
     const focusableKeys = new Set<string>()
     let firstFocusableDay: { key: string; date: TDate } | null = null
+    let firstRenderedDay: { key: string; date: TDate } | null = null
 
     for (const month of options.months.value) {
+      // The mobile list also renders months above the displayed one.
+      const earlier = options.adapter.isBefore(
+        month.date,
+        options.adapter.startOfMonth(options.displayedMonth.value),
+      )
+
       for (const week of month.weeks) {
         for (const day of week.days) {
           if (day.outside) continue
@@ -42,7 +51,10 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
           if (day.disabled) continue
 
           focusableKeys.add(day.key)
-          firstFocusableDay ??= { key: day.key, date: day.date }
+          firstRenderedDay ??= { key: day.key, date: day.date }
+          if (!earlier) {
+            firstFocusableDay ??= { key: day.key, date: day.date }
+          }
         }
       }
     }
@@ -50,7 +62,7 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
     return {
       dateByKey,
       focusableKeys,
-      firstFocusableDay,
+      firstFocusableDay: firstFocusableDay ?? firstRenderedDay,
     }
   })
 
@@ -91,7 +103,7 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
     return null
   }
 
-  async function focusDate(date: TDate) {
+  async function focusDate(date: TDate, focusOptions?: FocusOptions) {
     await options.ensureDateVisible(date)
     await nextTick()
     refreshDayButtons()
@@ -115,7 +127,7 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
         null)
       : direct
 
-    button?.focus()
+    button?.focus(focusOptions)
 
     const resolved = button?.dataset.date
       ? (dayIndex.value.dateByKey.get(button.dataset.date) ?? null)
@@ -142,13 +154,19 @@ export function useAdvancedDatePickerFocus<TDate>(options: {
 
     if (!fallback) return
 
-    void focusDate(fallback)
+    // Not in TypeScript's DOM types yet. Browsers without it show the ring.
+    void focusDate(
+      fallback,
+      options.openedByPress.value
+        ? ({ focusVisible: false } as FocusOptions)
+        : undefined,
+    )
   }
 
   const focus = useRovingFocus({
     adapter: options.adapter,
     firstDayOfWeek: options.firstDayOfWeek,
-    onFocusDate: focusDate,
+    onFocusDate: (date) => void focusDate(date),
     onPageDate: options.onPageDate,
     onSelect: options.onSelect,
     onEscape: options.onEscape,
