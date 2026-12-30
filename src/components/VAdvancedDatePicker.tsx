@@ -9,7 +9,13 @@ import {
   watch,
 } from 'vue'
 
-import { VBtn, VCard, VDivider } from 'vuetify/components'
+import {
+  VBtn,
+  VCard,
+  VDivider,
+  VToolbar,
+  VToolbarTitle,
+} from 'vuetify/components'
 import { useDate, useDisplay } from 'vuetify'
 
 import { useAdvancedDateGrid } from '@/composables/useAdvancedDateGrid'
@@ -547,6 +553,38 @@ export const VAdvancedDatePicker = defineComponent({
       void scrollToAdjacentMonth(1)
     }
 
+    // A fullscreen dialog has no outside area to click, so it carries its own
+    // way out next to the title.
+    function renderFullscreenToolbar() {
+      const title = pickerTitle.value || props.fullscreenTitle
+
+      return (
+        <VToolbar class="v-advanced-date-picker__toolbar" tag="div">
+          <VBtn
+            {...({
+              class: 'v-advanced-date-picker__close',
+              icon: '$close',
+              'aria-label': tDateInputAdvanced('actions.cancel'),
+              onClick: model.cancel,
+            } as any)}
+          />
+          {title ? (
+            <VToolbarTitle>
+              <span class="v-advanced-date-picker__title">{title}</span>
+            </VToolbarTitle>
+          ) : null}
+        </VToolbar>
+      )
+    }
+
+    function renderTitle() {
+      if (isMobileFullscreen.value) return renderFullscreenToolbar()
+
+      return pickerTitle.value ? (
+        <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
+      ) : null
+    }
+
     expose({
       focusDate: focus.focusDate,
       focusActiveDate: focus.focusActiveDate,
@@ -567,8 +605,8 @@ export const VAdvancedDatePicker = defineComponent({
           },
         ]}
         theme={props.theme}
-        rounded={props.rounded}
-        border={props.border}
+        rounded={isMobileFullscreen.value ? 0 : props.rounded}
+        border={isMobileFullscreen.value ? false : props.border}
         variant={props.variant}
         elevation={props.elevation}
         width={props.width}
@@ -583,9 +621,7 @@ export const VAdvancedDatePicker = defineComponent({
           {[liveText.value, gapAnnouncement.value].filter(Boolean).join('. ')}
         </div>
 
-        {pickerTitle.value ? (
-          <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
-        ) : null}
+        {renderTitle()}
 
         {slots.header ? (
           <div class="v-advanced-date-picker__header">{slots.header()}</div>

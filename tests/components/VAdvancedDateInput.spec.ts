@@ -540,6 +540,44 @@ describe('VAdvancedDateInput', () => {
     }
   })
 
+  it('offers a titled way out of the mobile fullscreen dialog', async () => {
+    const originalWidth = window.innerWidth
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 375,
+    })
+    window.dispatchEvent(new Event('resize'))
+
+    const wrapper = render(VAdvancedDateInput, {
+      props: { modelValue: null, label: 'Travel dates', menu: true },
+      global: { stubs: { VDialog: dialogStub } },
+    })
+
+    try {
+      expect(wrapper.get('.v-advanced-date-picker__title').text()).toBe(
+        'Travel dates',
+      )
+
+      const close = wrapper.get('.v-advanced-date-picker__close')
+      expect(close.attributes('aria-label')).toBe('Cancel')
+      await close.trigger('click')
+
+      expect(wrapper.emitted('cancel')).toHaveLength(1)
+      expect(wrapper.emitted('update:menu')?.at(-1)).toEqual([false])
+    } finally {
+      wrapper.unmount()
+
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalWidth,
+      })
+      window.dispatchEvent(new Event('resize'))
+    }
+  })
+
   it('opens the mobile fullscreen picker on activator press before the single-date input can focus', async () => {
     await runWithDesktopWidth(async () => {
       const wrapper = render(VAdvancedDateInput, {

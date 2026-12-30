@@ -13,9 +13,6 @@
   flex-direction: column
   block-size: 100%
 
-.v-advanced-date-picker--mobile-fullscreen .v-advanced-date-picker__title
-  text-align: center
-
 .v-advanced-date-picker__live
   position: absolute
   inline-size: 1px
@@ -34,6 +31,12 @@
   font-size: $advanced-date-picker-title-font-size
   font-weight: $advanced-date-picker-title-font-weight
   line-height: $advanced-date-picker-title-line-height
+
+// The toolbar already spaces its title; let a long one use a second line.
+.v-advanced-date-picker__toolbar .v-advanced-date-picker__title
+  display: block
+  padding: 0
+  white-space: normal
 
 // Fill the card without letting long slot content widen a shrink-to-fit menu.
 .v-advanced-date-picker__header

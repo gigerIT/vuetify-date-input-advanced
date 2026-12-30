@@ -694,6 +694,7 @@ export const VAdvancedDateInput = defineComponent({
           {...(extraProps as any)}
           {...pickerVariant}
           {...pickerBindings.value}
+          fullscreenTitle={props.label}
           modelValue={serializeSelection(pickerSelection.value)}
           selectionChangeOrigin={pickerSelectionChangeOrigin.value}
           selectionTargetField={pickerSelectionTargetField.value}

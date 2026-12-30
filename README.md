@@ -458,6 +458,10 @@ keyboard-suppression behavior still applies to built-in range fields.
 - Mobile, non-inline: picker inside fullscreen `VDialog`
 - `inline`: picker rendered directly with no overlay
 
+The fullscreen dialog starts with a `VToolbar`. It shows the picker `title`, or the
+field `label` without one, and a close button that cancels like `Cancel` in the
+footer: it discards the draft and emits `cancel`.
+
 On mobile, the picker switches to a vertically scrollable, windowed month list instead of desktop-style prev/next nav buttons.
 The built-in mobile fullscreen activator fields suppress control focus on press
 and become readonly while the dialog is opening or open to avoid showing the

@@ -180,6 +180,8 @@ export const advancedDatePickerInternalProps = {
     validator: (value: string | null) =>
       value === null || value === 'fullscreen' || value === 'inline',
   },
+  // Names the fullscreen dialog when the consumer sets no picker title.
+  fullscreenTitle: String,
   selectionChangeOrigin: {
     type: String as PropType<AdvancedDateSelectionChangeOrigin>,
     default: 'external',
