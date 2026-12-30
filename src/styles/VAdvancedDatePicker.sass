@@ -223,6 +223,11 @@
   min-inline-size: var(--v-advanced-date-cell-size)
   block-size: var(--v-advanced-date-cell-size)
 
+// Stacked pickers fill the width they get, so cells may shrink on small phones
+// instead of overlapping.
+.v-advanced-date-picker--stacked :is(.v-advanced-date-picker__day-cell, .v-advanced-date-picker__day-placeholder)
+  min-inline-size: 0
+
 .v-advanced-date-picker__day-cell::before
   content: ''
   position: absolute
@@ -237,11 +242,18 @@
 .v-advanced-date-picker__day-cell--preview::before
   background: var(--v-advanced-date-range-preview-bg)
 
-.v-advanced-date-picker__day-cell--range-start::before
-  inset-inline-start: calc(50% - var(--v-advanced-date-day-inset))
+// Like VDatePicker, close the strip around the day wherever it starts or ends:
+// at both dates, at the row and month edges, and at the hovered day.
+.v-advanced-date-picker__day-cell:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview)
+  &:not(:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside) + *)::before
+    inset-inline-start: calc(50% - var(--v-advanced-date-day-size) / 2)
+    border-start-start-radius: $advanced-date-picker-day-border-radius
+    border-end-start-radius: $advanced-date-picker-day-border-radius
 
-.v-advanced-date-picker__day-cell--range-end::before
-  inset-inline-end: calc(50% - var(--v-advanced-date-day-inset))
+  &:not(:has(+ :is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside)))::before
+    inset-inline-end: calc(50% - var(--v-advanced-date-day-size) / 2)
+    border-start-end-radius: $advanced-date-picker-day-border-radius
+    border-end-end-radius: $advanced-date-picker-day-border-radius
 
 .v-advanced-date-picker__day
   inline-size: var(--v-advanced-date-day-size)
