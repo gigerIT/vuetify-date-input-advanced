@@ -53,6 +53,9 @@ $advanced-date-picker-actions-padding: 12px 16px !default
 // The active VListItem already tints itself with the accent color.
 $advanced-date-picker-preset-active-bg: transparent !default
 
+// The defaults below are resolved on :root and inherited as finished values. The
+// --_ copies let the picker recognize a value nobody has overridden, so that it
+// can resolve only those again for its own density (see the end of this file).
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}
   --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
@@ -63,8 +66,33 @@ $advanced-date-picker-preset-active-bg: transparent !default
   --v-advanced-date-cell-size: #{$advanced-date-picker-cell-size}
   --v-advanced-date-day-size: #{$advanced-date-picker-day-size}
   --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
+  --_v-advanced-date-cell-size: #{$advanced-date-picker-cell-size}
+  --_v-advanced-date-day-size: #{$advanced-date-picker-day-size}
+  --_v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
   --v-advanced-date-gap: #{$advanced-date-picker-gap}
   --v-advanced-date-visible-month-count: 1
   --v-advanced-date-month-slide-duration: #{$advanced-date-picker-month-slide-duration}
   --v-advanced-date-month-slide-easing: #{$advanced-date-picker-month-slide-easing}
   --v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
+
+// Style queries ask the parent, so these rules sit on the picker's children.
+// :where() keeps them weaker than any override. Browsers without style queries
+// keep the values from :root.
+@container style(--v-advanced-date-cell-size: var(--_v-advanced-date-cell-size))
+  :where(.v-advanced-date-picker--density-comfortable) > *
+    --v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - 4px)
+
+  :where(.v-advanced-date-picker--density-compact) > *
+    --v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - 8px)
+
+  // Phones and tablets keep touchable days.
+  :where(.v-advanced-date-picker--density-compact.v-advanced-date-picker--stacked) > *
+    --v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - 4px)
+
+@container style(--v-advanced-date-day-size: var(--_v-advanced-date-day-size))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-day-size: #{$advanced-date-picker-day-size}
+
+@container style(--v-advanced-date-day-inset: var(--_v-advanced-date-day-inset))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}

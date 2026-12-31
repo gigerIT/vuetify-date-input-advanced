@@ -559,7 +559,7 @@ These props are accepted by both `VAdvancedDateInput` and `VAdvancedDatePicker`.
 | `width`             | `string \| number \| undefined`                                      | `undefined`               | Picker width                                                                                                      |
 | `minWidth`          | `string \| number \| undefined`                                      | `undefined`               | Picker min width; also used for the desktop menu wrapper                                                          |
 | `maxWidth`          | `string \| number \| undefined`                                      | `undefined`               | Picker max width                                                                                                  |
-| `density`           | `'default' \| 'comfortable' \| 'compact'`                            | `default`                 | Picker density and input density                                                                                  |
+| `density`           | `'default' \| 'comfortable' \| 'compact'`                            | `default`                 | Input and picker density: `comfortable` and `compact` also make the calendar smaller                              |
 
 ### `VAdvancedDateInput`-Only Props
 
@@ -706,6 +706,12 @@ By default, `--v-advanced-date-day-size` and
 `--v-advanced-date-day-inset` stay derived from
 `--v-advanced-date-cell-size`, so a runtime cell-size override keeps the grid
 and range highlights aligned unless you also override the inner variables.
+
+With `density="comfortable"` the default cell size is 4px smaller and with
+`density="compact"` 8px smaller. Stacked pickers, as on phones, stay at 4px so
+that days remain easy to tap. A cell size you set yourself applies at every
+density. The picker resizes for its density in browsers with CSS style queries
+(Chrome 111, Safari 18, Firefox 151 and later); others show the default size.
 
 Example:
 
