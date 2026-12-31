@@ -99,25 +99,25 @@ describe('Sass variables', () => {
     expect(dayRule).toContain('font-weight: 700;')
   })
 
-  it.each(['comfortable', 'compact'])(
-    'derives the %s cell size from the configured one',
-    (density) => {
-      const css = compileStyles(
-        "@use 'styles/variables' with ($advanced-date-picker-cell-size: 48px);",
-      )
+  it.each([
+    ['comfortable', '.v-advanced-date-picker--density-comfortable', 4],
+    ['compact', '.v-advanced-date-picker--density-compact', 8],
+    [
+      'stacked compact',
+      '.v-advanced-date-picker--density-compact.v-advanced-date-picker--stacked',
+      4,
+    ],
+  ])('shrinks the configured cell size for %s', (_name, selector, step) => {
+    // Apps can load the variables alone next to the prebuilt stylesheet.
+    const css = compileStyles(
+      "@use 'styles/variables' with ($advanced-date-picker-cell-size: 48px);",
+    )
 
-      // Apps can load the variables alone next to the prebuilt stylesheet.
-      expect(css).toContain('--_v-advanced-date-cell-size: 48px;')
-      expect(
-        extractRule(
-          css,
-          `:where(.v-advanced-date-picker--density-${density}) > *`,
-        ),
-      ).toContain(
-        '--v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - ',
-      )
-    },
-  )
+    expect(css).toContain('--_v-advanced-date-cell-size: 48px;')
+    expect(extractRule(css, `:where(${selector}) > *`)).toContain(
+      `--v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - ${step}px);`,
+    )
+  })
 
   it('resolves configured colors on :root and again on the picker', () => {
     const css = compileStyles(`
