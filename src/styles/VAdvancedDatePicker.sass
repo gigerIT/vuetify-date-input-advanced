@@ -272,6 +272,12 @@
   background: transparent
   z-index: 0
 
+// Where a stacked cell is narrower than a day, the strip gets as low as the day:
+// percentage margins resolve against the cell width.
+.v-advanced-date-picker--stacked .v-advanced-date-picker__day-cell::before
+  inset-block: 0
+  margin-block: max(var(--v-advanced-date-day-inset), var(--v-advanced-date-cell-size) / 2 - 50%)
+
 .v-advanced-date-picker__day-cell--in-range::before
   background: var(--v-advanced-date-range-bg)
 
@@ -282,12 +288,12 @@
 // at both dates, at the row and month edges, and at the hovered day.
 .v-advanced-date-picker__day-cell:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview)
   &:not(:is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside) + *)::before
-    inset-inline-start: calc(50% - var(--v-advanced-date-day-size) / 2)
+    inset-inline-start: max(0px, 50% - var(--v-advanced-date-day-size) / 2)
     border-start-start-radius: $advanced-date-picker-day-border-radius
     border-end-start-radius: $advanced-date-picker-day-border-radius
 
   &:not(:has(+ :is(.v-advanced-date-picker__day-cell--in-range, .v-advanced-date-picker__day-cell--preview):not(.v-advanced-date-picker__day-cell--outside)))::before
-    inset-inline-end: calc(50% - var(--v-advanced-date-day-size) / 2)
+    inset-inline-end: max(0px, 50% - var(--v-advanced-date-day-size) / 2)
     border-start-end-radius: $advanced-date-picker-day-border-radius
     border-end-end-radius: $advanced-date-picker-day-border-radius
 
@@ -311,6 +317,16 @@
   display: inline-flex
   align-items: center
   justify-content: center
+
+// Keep the day a circle inside its cell where that cell had to shrink.
+.v-advanced-date-picker--stacked
+  .v-advanced-date-picker__day-cell
+    grid-template-columns: minmax(0, 1fr)
+
+  .v-advanced-date-picker__day
+    max-inline-size: 100%
+    block-size: auto
+    aspect-ratio: 1
 
 .v-locale--is-rtl .v-advanced-date-picker__day
   text-indent: calc(-1 * #{$advanced-date-picker-day-text-indent})
