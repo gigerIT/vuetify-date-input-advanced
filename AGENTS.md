@@ -117,11 +117,6 @@ mixing those concerns back into one screen.
   `package.json`, and Sass variable tests, and preserve the linked CSS custom
   properties so runtime `--v-advanced-date-cell-size` overrides continue to
   realign the day button and range inset geometry.
-- `:root` resolves `var()` once and descendants inherit the result, so a
-  variable that depends on density or theme must also be resolved on the
-  picker. Keep its `:root` declaration, which apps override and reference, add
-  the `--_` copy, and redeclare it in a style query at the end of
-  `src/styles/variables.sass` so that only a value nobody overrode changes.
 - `VAdvancedDateInput.color` follows Vuetify field semantics for the built-in
   text control(s) only; do not implicitly bridge it into picker accent tokens
   such as `--v-advanced-date-picker-color`.

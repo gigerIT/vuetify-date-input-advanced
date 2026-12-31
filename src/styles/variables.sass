@@ -53,9 +53,10 @@ $advanced-date-picker-actions-padding: 12px 16px !default
 // The active VListItem already tints itself with the accent color.
 $advanced-date-picker-preset-active-bg: transparent !default
 
-// The defaults below are resolved on :root and inherited as finished values. The
-// --_ copies let the picker recognize a value nobody has overridden, so that it
-// can resolve only those again for its own density and theme (see the end of this file).
+// :root resolves these defaults once and the picker inherits finished values. Keep
+// them here, because apps override, reference and read them. One that depends on
+// density or theme also needs a --_ copy and a style query at the end of this file:
+// that resolves it again on the picker, but only where nobody has overridden it.
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}
   --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
@@ -99,7 +100,8 @@ $advanced-date-picker-preset-active-bg: transparent !default
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-selected-bg: #{$advanced-date-picker-selected-bg}
 
-@container style(--v-advanced-date-selected-color: var(--_v-advanced-date-selected-color))
+// This text color belongs to the default accent: leave it alone on another one.
+@container style(--v-advanced-date-selected-color: var(--_v-advanced-date-selected-color)) and style(--v-advanced-date-picker-color: var(--_v-advanced-date-picker-color)) and style(--v-advanced-date-selected-bg: var(--_v-advanced-date-selected-bg))
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-selected-color: #{$advanced-date-picker-selected-color}
 

@@ -724,8 +724,10 @@ Example:
 ```
 
 Colors you do not override follow the theme the picker is in, including a
-`VThemeProvider` and the `theme` prop. This also uses CSS style queries; older
-browsers show the colors of the root theme.
+`VThemeProvider` and the `theme` prop. If you override the accent color or
+`--v-advanced-date-selected-bg`, the text color of selected days stays that of
+the root theme until you set `--v-advanced-date-selected-color` too. This also
+uses CSS style queries; older browsers show the colors of the root theme.
 
 Picker accent color is controlled through the CSS custom properties above.
 `VAdvancedDateInput.color` only forwards to the built-in text field control(s);
