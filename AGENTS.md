@@ -82,9 +82,6 @@ mixing those concerns back into one screen.
 - If `npm update` fails under npm 10 with `Cannot read properties of null
 (reading 'edgesOut')`, run it as `npx npm@11 update`, then confirm the
   lockfile with the `npm ci` that CI uses.
-- The `overrides` in `package.json` replace vulnerable `glob` and `minimatch`
-  versions below `js-beautify` (via `@vue/test-utils`). Remove them once
-  `npm audit` stays clean without them.
 - Do not edit `node_modules/` or generated `dist/` files by hand.
 - Keep date parsing changes conservative because user-entered text reaches the
   adapter and native `Date.parse` fallback paths.
