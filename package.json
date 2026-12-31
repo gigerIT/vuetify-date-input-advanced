@@ -79,7 +79,7 @@
     "vite": "^7.3.6",
     "vite-plugin-dts": "^5.1.2",
     "vite-plugin-vuetify": "^2.1.2",
-    "vitest": "^4.1.11",
+    "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0",
     "vue": "^3.5.18",
     "vue-eslint-parser": "^10.1.0",
