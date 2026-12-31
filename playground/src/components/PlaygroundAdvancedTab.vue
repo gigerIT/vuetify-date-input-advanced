@@ -420,7 +420,11 @@ const {
             around the picker, inline and in the overlay.
           </v-card-subtitle>
           <v-card-text>
-            <v-theme-provider theme="nested" class="d-flex flex-column ga-4">
+            <v-theme-provider
+              theme="nested"
+              with-background
+              class="d-flex flex-column align-start ga-4 pa-4 rounded-lg"
+            >
               <v-advanced-date-input
                 v-model="rangeValue"
                 label="Travel dates in a nested theme"
