@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.7.1](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.7.0...v3.7.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **picker:** apply density to the calendar ([03523d8](https://github.com/gigerIT/vuetify-date-input-advanced/commit/03523d8abac8370f0de9cee0ba1ec2d5047aadde)), refs [#53](https://github.com/gigerIT/vuetify-date-input-advanced/issues/53)
+* **picker:** density, nested themes and narrow cells on phones ([5c0ee24](https://github.com/gigerIT/vuetify-date-input-advanced/commit/5c0ee24bab8cabe7531a8eba29c2d8cddfa026bb))
+* **picker:** follow a nested theme in the picker colors ([8ff18f9](https://github.com/gigerIT/vuetify-date-input-advanced/commit/8ff18f98f7097d8baa2e8ac24b7f8a185359d44f)), refs [#54](https://github.com/gigerIT/vuetify-date-input-advanced/issues/54)
+* **picker:** keep days inside the rows of a denser calendar ([b3bd50f](https://github.com/gigerIT/vuetify-date-input-advanced/commit/b3bd50f604961af153d9efc58915fb49ebb1e741))
+* **picker:** keep the range strip and days inside narrow cells on phones ([1c82709](https://github.com/gigerIT/vuetify-date-input-advanced/commit/1c827093fe00278803641b877741ba077baad59b)), refs [#57](https://github.com/gigerIT/vuetify-date-input-advanced/issues/57)
+* **picker:** keep the selected text color with an overridden accent ([69a2354](https://github.com/gigerIT/vuetify-date-input-advanced/commit/69a23541638b1a0725c16137b0c6b282902ebf90))
+* **picker:** keep the size of days wrapped by a day slot ([b7f6a26](https://github.com/gigerIT/vuetify-date-input-advanced/commit/b7f6a2624493f032123c341705486313a5a11e35))
+* **picker:** let app rules for days win on stacked pickers ([785be9f](https://github.com/gigerIT/vuetify-date-input-advanced/commit/785be9f1e86b16faab0463800fbbe042584882ac))
+
 ## [3.7.0](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.6.2...v3.7.0) (2026-12-30)
 
 
