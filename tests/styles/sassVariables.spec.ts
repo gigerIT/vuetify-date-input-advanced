@@ -98,4 +98,43 @@ describe('Sass variables', () => {
     expect(css).toContain('--v-advanced-date-cell-size: 50px;')
     expect(dayRule).toContain('font-weight: 700;')
   })
+
+  it.each([
+    ['comfortable', '.v-advanced-date-picker--density-comfortable', 4],
+    ['compact', '.v-advanced-date-picker--density-compact', 8],
+    [
+      'stacked compact',
+      '.v-advanced-date-picker--density-compact.v-advanced-date-picker--stacked',
+      4,
+    ],
+  ])('shrinks the configured cell size for %s', (_name, selector, step) => {
+    // Apps can load the variables alone next to the prebuilt stylesheet.
+    const css = compileStyles(
+      "@use 'styles/variables' with ($advanced-date-picker-cell-size: 48px);",
+    )
+
+    expect(css).toContain('--_v-advanced-date-cell-size: 48px;')
+    expect(extractRule(css, `:where(${selector}) > *`)).toContain(
+      `--v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - ${step}px);`,
+    )
+  })
+
+  it('resolves configured colors on :root and again on the picker', () => {
+    const css = compileStyles(`
+      @use 'styles/variables' with (
+        $advanced-date-picker-color: rgb(var(--v-theme-secondary)),
+        $advanced-date-picker-range-bg: color-mix(in srgb, var(--v-advanced-date-picker-color) 30%, transparent)
+      );
+    `)
+    const [root, ...pickerRules] = css.split('@container')
+    const picker = pickerRules.join()
+
+    for (const declaration of [
+      '--v-advanced-date-picker-color: rgb(var(--v-theme-secondary));',
+      '--v-advanced-date-range-bg: color-mix(in srgb, var(--v-advanced-date-picker-color) 30%, transparent);',
+    ]) {
+      expect(root).toContain(` ${declaration}`)
+      expect(picker).toContain(` ${declaration}`)
+    }
+  })
 })

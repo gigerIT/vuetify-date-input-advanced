@@ -30,6 +30,13 @@ export const vuetify = createVuetify({
   },
   theme: {
     defaultTheme: initialThemeMode,
+    themes: {
+      // Only for the nested theme example in the advanced tab.
+      nested: {
+        dark: false,
+        colors: { primary: '#2E7D32' },
+      },
+    },
   },
 })
 

@@ -559,7 +559,7 @@ These props are accepted by both `VAdvancedDateInput` and `VAdvancedDatePicker`.
 | `width`             | `string \| number \| undefined`                                      | `undefined`               | Picker width                                                                                                      |
 | `minWidth`          | `string \| number \| undefined`                                      | `undefined`               | Picker min width; also used for the desktop menu wrapper                                                          |
 | `maxWidth`          | `string \| number \| undefined`                                      | `undefined`               | Picker max width                                                                                                  |
-| `density`           | `'default' \| 'comfortable' \| 'compact'`                            | `default`                 | Picker density and input density                                                                                  |
+| `density`           | `'default' \| 'comfortable' \| 'compact'`                            | `default`                 | Input and picker density: `comfortable` and `compact` also make the calendar smaller                              |
 
 ### `VAdvancedDateInput`-Only Props
 
@@ -707,6 +707,14 @@ By default, `--v-advanced-date-day-size` and
 `--v-advanced-date-cell-size`, so a runtime cell-size override keeps the grid
 and range highlights aligned unless you also override the inner variables.
 
+With `density="comfortable"` the default cell size is 4px smaller and with
+`density="compact"` 8px smaller. Stacked pickers, as on phones, stay at 4px so
+that days remain easy to tap. A cell size you set yourself applies at every
+density, unless it equals the default: `44px` counts as not overridden and
+still shrinks. A day size you set is capped at the smaller rows. The picker
+resizes for its density in browsers with CSS style queries (Chrome 111, Safari
+18, Firefox 151 and later); others show the default size.
+
 Example:
 
 ```css
@@ -716,6 +724,15 @@ Example:
   --v-advanced-date-picker-color: rgb(var(--v-theme-secondary));
 }
 ```
+
+Colors you do not override follow the theme the picker is in, including a
+`VThemeProvider` and the `theme` prop. If you override the accent color or
+`--v-advanced-date-selected-bg`, the text color of selected days stays that of
+the root theme until you set `--v-advanced-date-selected-color` too. An
+override that references another variable, such as a range color mixed from
+`--v-advanced-date-picker-color` on `:root`, resolves where you declare it and
+does not follow a nested theme. This also uses CSS style queries; older
+browsers show the colors of the root theme.
 
 Picker accent color is controlled through the CSS custom properties above.
 `VAdvancedDateInput.color` only forwards to the built-in text field control(s);
