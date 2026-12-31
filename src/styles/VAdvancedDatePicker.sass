@@ -330,8 +330,13 @@
   .v-advanced-date-picker__day
     max-inline-size: 100%
     min-block-size: 0
-    block-size: auto
+    // Not auto: a flex row in a day slot would stretch the day.
+    block-size: fit-content
     aspect-ratio: 1
+
+  // A day slot may wrap the day.
+  :where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
+    max-inline-size: 100%
 
 .v-locale--is-rtl .v-advanced-date-picker__day
   text-indent: calc(-1 * #{$advanced-date-picker-day-text-indent})
