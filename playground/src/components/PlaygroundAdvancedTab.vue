@@ -412,6 +412,28 @@ const {
             </v-sheet>
           </v-card-text>
         </v-card>
+
+        <v-card variant="flat" class="advanced-grid__wide">
+          <v-card-title>Nested theme</v-card-title>
+          <v-card-subtitle>
+            Selected days, range and presets use the green accent of the theme
+            around the picker, inline and in the overlay.
+          </v-card-subtitle>
+          <v-card-text>
+            <v-theme-provider theme="nested" class="d-flex flex-column ga-4">
+              <v-advanced-date-input
+                v-model="rangeValue"
+                label="Travel dates in a nested theme"
+                :months="2"
+              />
+              <v-advanced-date-picker
+                v-model="rangeValue"
+                range
+                :show-presets="false"
+              />
+            </v-theme-provider>
+          </v-card-text>
+        </v-card>
       </div>
     </section>
 

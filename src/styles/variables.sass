@@ -55,7 +55,7 @@ $advanced-date-picker-preset-active-bg: transparent !default
 
 // The defaults below are resolved on :root and inherited as finished values. The
 // --_ copies let the picker recognize a value nobody has overridden, so that it
-// can resolve only those again for its own density (see the end of this file).
+// can resolve only those again for its own density and theme (see the end of this file).
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}
   --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
@@ -66,6 +66,11 @@ $advanced-date-picker-preset-active-bg: transparent !default
   --v-advanced-date-cell-size: #{$advanced-date-picker-cell-size}
   --v-advanced-date-day-size: #{$advanced-date-picker-day-size}
   --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
+  --_v-advanced-date-picker-color: #{$advanced-date-picker-color}
+  --_v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
+  --_v-advanced-date-range-preview-bg: #{$advanced-date-picker-range-preview-bg}
+  --_v-advanced-date-selected-bg: #{$advanced-date-picker-selected-bg}
+  --_v-advanced-date-selected-color: #{$advanced-date-picker-selected-color}
   --_v-advanced-date-cell-size: #{$advanced-date-picker-cell-size}
   --_v-advanced-date-day-size: #{$advanced-date-picker-day-size}
   --_v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
@@ -78,6 +83,26 @@ $advanced-date-picker-preset-active-bg: transparent !default
 // Style queries ask the parent, so these rules sit on the picker's children.
 // :where() keeps them weaker than any override. Browsers without style queries
 // keep the values from :root.
+@container style(--v-advanced-date-picker-color: var(--_v-advanced-date-picker-color))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-picker-color: #{$advanced-date-picker-color}
+
+@container style(--v-advanced-date-range-bg: var(--_v-advanced-date-range-bg))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
+
+@container style(--v-advanced-date-range-preview-bg: var(--_v-advanced-date-range-preview-bg))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-range-preview-bg: #{$advanced-date-picker-range-preview-bg}
+
+@container style(--v-advanced-date-selected-bg: var(--_v-advanced-date-selected-bg))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-selected-bg: #{$advanced-date-picker-selected-bg}
+
+@container style(--v-advanced-date-selected-color: var(--_v-advanced-date-selected-color))
+  :where(.v-advanced-date-picker) > *
+    --v-advanced-date-selected-color: #{$advanced-date-picker-selected-color}
+
 @container style(--v-advanced-date-cell-size: var(--_v-advanced-date-cell-size))
   :where(.v-advanced-date-picker--density-comfortable) > *
     --v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - 4px)

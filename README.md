@@ -723,6 +723,10 @@ Example:
 }
 ```
 
+Colors you do not override follow the theme the picker is in, including a
+`VThemeProvider` and the `theme` prop. This also uses CSS style queries; older
+browsers show the colors of the root theme.
+
 Picker accent color is controlled through the CSS custom properties above.
 `VAdvancedDateInput.color` only forwards to the built-in text field control(s);
 it does not remap picker accent styling.

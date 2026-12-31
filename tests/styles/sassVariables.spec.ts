@@ -109,10 +109,32 @@ describe('Sass variables', () => {
       // Apps can load the variables alone next to the prebuilt stylesheet.
       expect(css).toContain('--_v-advanced-date-cell-size: 48px;')
       expect(
-        extractRule(css, `:where(.v-advanced-date-picker--density-${density}) > *`),
+        extractRule(
+          css,
+          `:where(.v-advanced-date-picker--density-${density}) > *`,
+        ),
       ).toContain(
         '--v-advanced-date-cell-size: calc(var(--_v-advanced-date-cell-size) - ',
       )
     },
   )
+
+  it('resolves configured colors on :root and again on the picker', () => {
+    const css = compileStyles(`
+      @use 'styles/variables' with (
+        $advanced-date-picker-color: rgb(var(--v-theme-secondary)),
+        $advanced-date-picker-range-bg: color-mix(in srgb, var(--v-advanced-date-picker-color) 30%, transparent)
+      );
+    `)
+    const [root, ...pickerRules] = css.split('@container')
+    const picker = pickerRules.join()
+
+    for (const declaration of [
+      '--v-advanced-date-picker-color: rgb(var(--v-theme-secondary));',
+      '--v-advanced-date-range-bg: color-mix(in srgb, var(--v-advanced-date-picker-color) 30%, transparent);',
+    ]) {
+      expect(root).toContain(` ${declaration}`)
+      expect(picker).toContain(` ${declaration}`)
+    }
+  })
 })
