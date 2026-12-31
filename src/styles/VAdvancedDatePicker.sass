@@ -273,10 +273,9 @@
   z-index: 0
 
 // Where a stacked cell is narrower than a day, the strip gets as low as the day:
-// percentage margins resolve against the cell width.
-.v-advanced-date-picker--stacked .v-advanced-date-picker__day-cell::before
-  inset-block: 0
-  margin-block: max(var(--v-advanced-date-day-inset), var(--v-advanced-date-cell-size) / 2 - 50%)
+// percentage margins resolve against the cell width. :where() lets one app class win.
+:where(.v-advanced-date-picker--stacked) .v-advanced-date-picker__day-cell::before
+  margin-block: max(0px, var(--v-advanced-date-day-size) / 2 - 50%)
 
 .v-advanced-date-picker__day-cell--in-range::before
   background: var(--v-advanced-date-range-bg)
@@ -324,7 +323,7 @@
     max-block-size: var(--v-advanced-date-cell-size)
 
 // Keep the day a circle inside its cell where that cell had to shrink.
-.v-advanced-date-picker--stacked
+:where(.v-advanced-date-picker--stacked)
   .v-advanced-date-picker__day-cell
     grid-template-columns: minmax(0, 1fr)
 
