@@ -318,6 +318,11 @@
   align-items: center
   justify-content: center
 
+// The same cap for a day that an app sizes with its own rule.
+@container not style(--v-advanced-date-cell-size: var(--_v-advanced-date-cell-size))
+  :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
+    max-block-size: var(--v-advanced-date-cell-size)
+
 // Keep the day a circle inside its cell where that cell had to shrink.
 .v-advanced-date-picker--stacked
   .v-advanced-date-picker__day-cell

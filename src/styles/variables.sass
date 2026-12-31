@@ -120,6 +120,14 @@ $advanced-date-picker-preset-active-bg: transparent !default
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-day-size: #{$advanced-date-picker-day-size}
 
+// An overridden day size was chosen for the default rows: cap it at denser ones.
+:where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact)
+  --_v-advanced-date-own-day-size: var(--v-advanced-date-day-size)
+
+@container not style(--v-advanced-date-day-size: var(--_v-advanced-date-day-size))
+  :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) > *
+    --v-advanced-date-day-size: min(var(--_v-advanced-date-own-day-size), var(--v-advanced-date-cell-size))
+
 @container style(--v-advanced-date-day-inset: var(--_v-advanced-date-day-inset))
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
