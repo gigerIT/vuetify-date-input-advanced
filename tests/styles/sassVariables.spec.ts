@@ -176,6 +176,13 @@ describe('Sass variables', () => {
       extractRule(css, `${months}:has(.v-advanced-date-picker__week-label)`),
     ).toContain('--_v-advanced-date-week-number-width: 40px;')
     expect(extractRule(css, `${months}-track`)).toContain('flex-wrap: wrap;')
+    // Wrapped months must stay reachable where a menu limits the height.
+    expect(
+      extractRule(
+        css,
+        '.v-advanced-date-picker:not(.v-advanced-date-picker--stacked)',
+      ),
+    ).toContain('overflow-y: auto;')
     // In a container narrower than one month, cells shrink.
     for (const element of ['day-cell', 'day-placeholder']) {
       expect(
