@@ -137,4 +137,30 @@ describe('Sass variables', () => {
       expect(picker).toContain(` ${declaration}`)
     }
   })
+
+  it('wraps desktop presets and months instead of clipping days', () => {
+    const css = compileStyles(
+      "@use 'styles' with ($advanced-date-picker-week-number-column-width: 40px);",
+    )
+    const desktop =
+      ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked))'
+    const months = `${desktop} .v-advanced-date-picker__months`
+
+    expect(
+      extractRule(css, `${desktop} .v-advanced-date-picker__body`),
+    ).toContain('flex-wrap: wrap;')
+    expect(extractRule(css, months)).toContain(
+      'flex: 99999 1 var(--_v-advanced-date-months-min-width);',
+    )
+    expect(
+      extractRule(css, `${months}:has(.v-advanced-date-picker__week-label)`),
+    ).toContain('--_v-advanced-date-week-number-width: 40px;')
+    expect(extractRule(css, `${months}-track`)).toContain('flex-wrap: wrap;')
+    // In a container narrower than one month, cells shrink.
+    for (const element of ['day-cell', 'day-placeholder']) {
+      expect(
+        extractRule(css, `.v-advanced-date-picker__${element}`),
+      ).not.toContain('min-inline-size: var(--v-advanced-date-cell-size)')
+    }
+  })
 })
