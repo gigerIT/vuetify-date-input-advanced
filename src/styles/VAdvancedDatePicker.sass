@@ -5,6 +5,12 @@
   max-inline-size: 100%
   overflow: hidden
 
+// A menu limits the height: months that wrap must stay reachable in a low window.
+// A scrollbar would take the width that keeps the months beside the presets.
+.v-advanced-date-picker:where(:not(.v-advanced-date-picker--stacked))
+  overflow-y: auto
+  scrollbar-width: none
+
 .v-advanced-date-picker--stacked
   display: block
 
@@ -198,6 +204,49 @@
   flex: 1 1 0
   min-inline-size: 0
 
+// Cells may shrink this far before the months wrap: as small as compact ones,
+// which are still easy to hit. Compact ones only give up the space around the day.
+$min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced-date-cell-size) - #{$advanced-date-picker-day-diff}, 36px))
+
+// Where a desktop picker gets less room than it asks for, its cells shrink a
+// little, then its months wrap. The presets move above them only where not even
+// one month fits beside. :where() keeps these rules as weak as the ones above,
+// so an app class still wins.
+:where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked))
+  .v-advanced-date-picker__body
+    flex-wrap: wrap
+
+  // One month wide at least, whatever padding an app gives this element.
+  .v-advanced-date-picker__months
+    flex-basis: min-content
+
+  .v-advanced-date-picker__months-track
+    flex-wrap: wrap
+
+  .v-advanced-date-picker__month
+    --_v-advanced-date-week-number-width: 0px
+    --_v-advanced-date-month-min-width: calc(#{$min-cell-size} * 7 + var(--_v-advanced-date-week-number-width))
+    flex: 1 1 min(100%, var(--_v-advanced-date-month-min-width))
+
+    // The least width the month asks for. It is not forced: the percentage only
+    // counts once the month has its width.
+    &::before
+      content: ''
+      display: block
+      inline-size: var(--_v-advanced-date-month-min-width)
+      max-inline-size: 100%
+
+  // Full cells where there is room: a flexible column adds its content to the
+  // preferred width of the month, but not to the least width.
+  .v-advanced-date-picker__weekday-row::after
+    content: ''
+    grid-column: -2 / -1
+    inline-size: var(--v-advanced-date-cell-size)
+    max-inline-size: 100%
+
+  .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)
+    --_v-advanced-date-week-number-width: #{$advanced-date-picker-week-number-column-width}
+
 .v-advanced-date-picker__month-label
   position: relative
   display: flex
@@ -217,7 +266,7 @@
   grid-template-columns: repeat(7, minmax(0, 1fr))
 
 .v-advanced-date-picker__weekday-row
-  gap: $advanced-date-picker-weekday-gap
+  column-gap: $advanced-date-picker-weekday-gap
 
 .v-advanced-date-picker__weekday-row
   margin-bottom: $advanced-date-picker-weekday-margin-bottom
@@ -248,7 +297,8 @@
   isolation: isolate
   display: grid
   place-items: center
-  min-inline-size: var(--v-advanced-date-cell-size)
+  grid-template-columns: minmax(0, 1fr)
+  min-inline-size: 0
   block-size: var(--v-advanced-date-cell-size)
 
 .v-advanced-date-picker__day-cell--outside::before
@@ -256,26 +306,18 @@
 
 .v-advanced-date-picker__day-placeholder
   inline-size: 100%
-  min-inline-size: var(--v-advanced-date-cell-size)
   block-size: var(--v-advanced-date-cell-size)
-
-// Stacked pickers fill the width they get, so cells may shrink on small phones
-// instead of overlapping.
-.v-advanced-date-picker--stacked :is(.v-advanced-date-picker__day-cell, .v-advanced-date-picker__day-placeholder)
-  min-inline-size: 0
 
 .v-advanced-date-picker__day-cell::before
   content: ''
   position: absolute
   inset-block: var(--v-advanced-date-day-inset)
+  // Where a cell is narrower than a day, the strip gets as low as the day:
+  // percentage margins resolve against the cell width.
+  margin-block: max(0px, var(--v-advanced-date-day-size) / 2 - 50%)
   inset-inline: 0
   background: transparent
   z-index: 0
-
-// Where a stacked cell is narrower than a day, the strip gets as low as the day:
-// percentage margins resolve against the cell width. :where() lets one app class win.
-:where(.v-advanced-date-picker--stacked) .v-advanced-date-picker__day-cell::before
-  margin-block: max(0px, var(--v-advanced-date-day-size) / 2 - 50%)
 
 .v-advanced-date-picker__day-cell--in-range::before
   background: var(--v-advanced-date-range-bg)
@@ -299,6 +341,7 @@
 .v-advanced-date-picker__day
   inline-size: var(--v-advanced-date-day-size)
   min-inline-size: 0
+  max-inline-size: 100%
   block-size: var(--v-advanced-date-day-size)
   border: 0
   border-radius: $advanced-date-picker-day-border-radius
@@ -322,21 +365,25 @@
   :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
     max-block-size: var(--v-advanced-date-cell-size)
 
-// Keep the day a circle inside its cell where that cell had to shrink.
-:where(.v-advanced-date-picker--stacked)
-  .v-advanced-date-picker__day-cell
-    grid-template-columns: minmax(0, 1fr)
+// Wider than its cell where that is narrower than a full cell or a day.
+.v-advanced-date-picker__day-probe
+  position: absolute
+  inset-block-start: 0
+  inset-inline-start: 0
+  inline-size: max(var(--v-advanced-date-cell-size), var(--v-advanced-date-day-size))
+  visibility: hidden
 
-  .v-advanced-date-picker__day
-    max-inline-size: 100%
-    min-block-size: 0
-    // Not auto: a flex row in a day slot would stretch the day.
-    block-size: fit-content
-    aspect-ratio: 1
+// Like the day, a day slot that wraps it stays inside a cell that had to shrink.
+:where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
+  max-inline-size: 100%
 
-  // A day slot may wrap the day.
-  :where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
-    max-inline-size: 100%
+// Stacked pickers and shrunken cells also keep it a circle. In other cells the day
+// keeps its height, because apps may stretch it to a cell much wider than high.
+:where(.v-advanced-date-picker--stacked, .v-advanced-date-picker__month--narrow) .v-advanced-date-picker__day
+  min-block-size: 0
+  // Not auto: a flex row in a day slot would stretch the day.
+  block-size: fit-content
+  aspect-ratio: 1
 
 .v-locale--is-rtl .v-advanced-date-picker__day
   text-indent: calc(-1 * #{$advanced-date-picker-day-text-indent})

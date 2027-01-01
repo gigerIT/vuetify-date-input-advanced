@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import type { VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aliases as mdAliases, md } from 'vuetify/iconsets/md'
 import { aliases as mdiAliases, mdi as mdiClassSet } from 'vuetify/iconsets/mdi'
 import {
@@ -484,10 +485,12 @@ describe('VAdvancedDatePicker', () => {
       expect(wrapper.find(paired).exists()).toBe(true)
       const months = wrapper.findAll('.v-advanced-date-picker__month')
       expect(
-        months.slice(0, 4).map((month) => [
-          month.attributes('data-month'),
-          month.classes('v-advanced-date-picker__month--second'),
-        ]),
+        months
+          .slice(0, 4)
+          .map((month) => [
+            month.attributes('data-month'),
+            month.classes('v-advanced-date-picker__month--second'),
+          ]),
       ).toEqual([
         ['2026-03-01', false],
         ['2026-04-01', true],
@@ -1393,6 +1396,267 @@ describe('VAdvancedDatePicker', () => {
     ).toContain('--v-advanced-date-visible-month-count: 3;')
   })
 
+  it.each([
+    { direction: 'LTR', rtl: false, button: 'Next month', reverse: false },
+    { direction: 'LTR', rtl: false, button: 'Previous month', reverse: true },
+    { direction: 'RTL', rtl: true, button: 'Next month', reverse: true },
+    { direction: 'RTL', rtl: true, button: 'Previous month', reverse: false },
+  ])(
+    'slides towards the months it shows for $button in $direction',
+    async ({ rtl, button, reverse }) => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: { modelValue: null, month: 0, year: 2026 },
+        attachTo: document.body,
+        vuetify: { locale: { rtl: { en: rtl } } },
+      })
+
+      await wrapper.find(`button[aria-label="${button}"]`).trigger('click')
+
+      const slide = 'v-advanced-date-picker__calendar-slide'
+      expect(
+        wrapper
+          .find(`.${slide}${reverse ? '-reverse' : ''}-enter-active`)
+          .exists(),
+      ).toBe(true)
+      wrapper.unmount()
+    },
+  )
+
+  describe('in cells narrower than a day', () => {
+    const observed = new Map<Element, () => void>()
+    const track = '.v-advanced-date-picker__months-track'
+    const innerWidth = window.innerWidth
+    let cellWidth = 39
+
+    beforeEach(() => {
+      cellWidth = 39
+      observed.clear()
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          elements: Element[] = []
+          constructor(private callback: () => void) {}
+          observe(element: Element) {
+            // Vuetify components observe other elements.
+            if (!element.closest('.v-advanced-date-picker__months')) return
+            this.elements.push(element)
+            observed.set(element, this.callback)
+          }
+          unobserve() {}
+          disconnect() {
+            this.elements.forEach((element) => observed.delete(element))
+          }
+        },
+      )
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+        function (this: HTMLElement) {
+          // A removed element has no size.
+          if (!this.isConnected) return 0
+          if (this.matches('.v-advanced-date-picker__day-probe')) return 44
+          // Apps may hide other parts, such as the weekdays.
+          return this.matches('.v-advanced-date-picker__day-cell')
+            ? cellWidth
+            : 0
+        },
+      )
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+        function (this: HTMLElement) {
+          return this.isConnected ? 44 : 0
+        },
+      )
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+      window.innerWidth = innerWidth
+      window.dispatchEvent(new Event('resize'))
+    })
+
+    function renderPicker(props = {}) {
+      return render(VAdvancedDatePicker, {
+        props: { modelValue: null, month: 0, year: 2026, ...props },
+        attachTo: document.body,
+      })
+    }
+
+    async function settle(wrapper: VueWrapper<any>) {
+      await vi.waitFor(() => expect(wrapper.findAll(track)).toHaveLength(1))
+      observed.forEach((callback) => callback())
+      await wrapper.vm.$nextTick()
+    }
+
+    const expectNarrow = (wrapper: VueWrapper<any>, expected: boolean) =>
+      wrapper
+        .findAll('.v-advanced-date-picker__day')
+        .forEach((day) =>
+          expect(!!day.element.closest('[class*="--narrow"]')).toBe(expected),
+        )
+
+    it('lets days follow the cell width, also after the picker changes its month', async () => {
+      const wrapper = renderPicker()
+      await settle(wrapper)
+      expectNarrow(wrapper, true)
+
+      // These render the slot of the card, not the picker.
+      for (const button of ['Next month', 'Previous month']) {
+        await wrapper.find(`button[aria-label="${button}"]`).trigger('click')
+        await settle(wrapper)
+        expectNarrow(wrapper, true)
+      }
+
+      // Replaces the observed cell.
+      await wrapper.setProps({ firstDayOfWeek: 3 })
+      await settle(wrapper)
+      expectNarrow(wrapper, true)
+
+      cellWidth = 44
+      await settle(wrapper)
+      expectNarrow(wrapper, false)
+
+      wrapper.unmount()
+      expect(observed.size).toBe(0)
+    })
+
+    it('keeps following it from a mobile list to a desktop slide', async () => {
+      window.innerWidth = 700
+      const wrapper = renderPicker({ mobilePresentation: 'inline' })
+      await settle(wrapper)
+      expect(
+        wrapper.find('.v-advanced-date-picker__months--mobile-scroll').exists(),
+      ).toBe(true)
+
+      window.innerWidth = 1400
+      window.dispatchEvent(new Event('resize'))
+      await wrapper.vm.$nextTick()
+      await settle(wrapper)
+      expect(
+        wrapper.find('.v-advanced-date-picker__months-viewport').exists(),
+      ).toBe(true)
+      expectNarrow(wrapper, true)
+
+      await wrapper.find('button[aria-label="Next month"]').trigger('click')
+      expect(
+        wrapper.find('.v-advanced-date-picker__months--step').exists(),
+      ).toBe(true)
+      wrapper.unmount()
+    })
+  })
+
+  describe('slide distance', () => {
+    const step = '.v-advanced-date-picker__months--step'
+    const click = (selector: string) => (wrapper: VueWrapper<any>) =>
+      wrapper.find(selector).trigger('click')
+    const press =
+      (key: string, shiftKey = false) =>
+      (wrapper: VueWrapper<any>) =>
+        wrapper
+          .findAll('button[data-date][tabindex="0"]')
+          // The leaving months come first.
+          .at(-1)!
+          .trigger('keydown', { key, shiftKey })
+    const next = click('button[aria-label="Next month"]')
+
+    function renderPicker(props = {}) {
+      return render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          month: 0,
+          year: 2026,
+          presets: [
+            {
+              label: 'Next year',
+              value: [new Date(2027, 0, 1), new Date(2027, 0, 2)],
+            },
+          ],
+          ...props,
+        },
+        attachTo: document.body,
+      })
+    }
+
+    it.each([
+      ['the next button', next, true],
+      [
+        'the previous button',
+        click('button[aria-label="Previous month"]'),
+        true,
+      ],
+      ['a preset', click('.v-advanced-date-picker__preset'), false],
+      ['Shift+PageDown', press('PageDown', true), false],
+      ['Shift+PageUp', press('PageUp', true), false],
+      [
+        'a new model value',
+        (wrapper: VueWrapper<any>) =>
+          wrapper.setProps({
+            modelValue: [new Date(2026, 5, 1), new Date(2026, 5, 2)],
+          }),
+        false,
+      ],
+    ])('fits the move by %s', async (_name, navigate, isStep) => {
+      const wrapper = renderPicker()
+      // A class left over from a step must not survive a jump.
+      await next(wrapper)
+      expect(wrapper.find(step).exists()).toBe(true)
+      await vi.waitFor(() =>
+        expect(
+          wrapper.findAll('.v-advanced-date-picker__months-track'),
+        ).toHaveLength(1),
+      )
+
+      const before = wrapper.find('.v-advanced-date-picker__months').text()
+      await navigate(wrapper)
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('.v-advanced-date-picker__months').text()).not.toBe(
+        before,
+      )
+      expect(wrapper.find(step).exists()).toBe(isStep)
+      wrapper.unmount()
+    })
+
+    it('is the whole track while another slide still runs', async () => {
+      const wrapper = renderPicker()
+
+      await next(wrapper)
+      expect(wrapper.find(step).exists()).toBe(true)
+      await next(wrapper)
+
+      expect(wrapper.find(step).exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('is one month where the next month skips a gap', async () => {
+      const wrapper = renderPicker({
+        // No selectable day in March and April.
+        allowedDates: (date: unknown) =>
+          ![2, 3].includes((date as Date).getMonth()),
+      })
+
+      await next(wrapper)
+
+      expect(wrapper.text()).toContain('May 2026')
+      expect(wrapper.find(step).exists()).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('is the whole track where the months wrap', async () => {
+      const offsetTop = vi
+        .spyOn(HTMLElement.prototype, 'offsetTop', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.previousElementSibling ? 300 : 0
+        })
+      const wrapper = renderPicker()
+
+      await next(wrapper)
+
+      expect(wrapper.text()).toContain('March 2026')
+      expect(wrapper.find(step).exists()).toBe(false)
+      wrapper.unmount()
+      offsetTop.mockRestore()
+    })
+  })
+
   it('does not reuse the clicked previous button as the next button after navigation', async () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {
@@ -1587,7 +1851,9 @@ describe('VAdvancedDatePicker', () => {
     ).toBeUndefined()
     await wrapper.get('button[aria-label="Next month"]').trigger('click')
     expect(monthLabels(wrapper).at(-1)).toBe('April 2026')
-    expect(wrapper.get('[data-date="2026-04-10"]').attributes('disabled')).toBeUndefined()
+    expect(
+      wrapper.get('[data-date="2026-04-10"]').attributes('disabled'),
+    ).toBeUndefined()
   })
 
   it('renders built-in picker strings from the active locale', () => {

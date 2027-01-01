@@ -1,5 +1,5 @@
 import type { PropType } from 'vue'
-import { defineComponent, withDirectives } from 'vue'
+import { defineComponent, ref, watch, withDirectives } from 'vue'
 
 import { Ripple } from 'vuetify/directives'
 
@@ -33,9 +33,35 @@ export const VAdvancedDateMonth = defineComponent({
   setup(props, { emit, slots }) {
     const { tDateInputAdvanced } = useDateInputAdvancedTranslation()
 
+    // CSS cannot tell that the cells had to shrink, which is when the day needs
+    // to follow their width to stay a circle. The probe is as wide as a full cell
+    // or day. Its cell is replaced when the week starts on another day.
+    const probeRef = ref<HTMLElement>()
+    const isNarrow = ref(false)
+
+    watch(
+      probeRef,
+      (probe, _, onCleanup) => {
+        const cell = probe?.parentElement
+        // jsdom has no ResizeObserver.
+        if (!cell || !('ResizeObserver' in window)) return
+
+        const observer = new ResizeObserver(() => {
+          isNarrow.value = cell.offsetWidth < probe.offsetWidth
+        })
+        observer.observe(cell)
+        observer.observe(probe)
+        onCleanup(() => observer.disconnect())
+      },
+      { flush: 'post' },
+    )
+
     return () => (
       <section
-        class="v-advanced-date-picker__month"
+        class={[
+          'v-advanced-date-picker__month',
+          { 'v-advanced-date-picker__month--narrow': isNarrow.value },
+        ]}
         aria-labelledby={`month-${props.month.key}`}
         data-month={props.month.key}
       >
@@ -69,7 +95,7 @@ export const VAdvancedDateMonth = defineComponent({
           role="grid"
           aria-labelledby={`month-${props.month.key}`}
         >
-          {props.month.weeks.map((week) => (
+          {props.month.weeks.map((week, weekIndex) => (
             <div
               key={`${props.month.key}-week-${week.index}`}
               class="v-advanced-date-picker__week"
@@ -84,7 +110,7 @@ export const VAdvancedDateMonth = defineComponent({
                 </div>
               ) : null}
 
-              {week.days.map((day) => {
+              {week.days.map((day, dayIndex) => {
                 const disabled =
                   props.disabled || props.readonly || day.disabled
                 const selectedDisabled =
@@ -168,6 +194,14 @@ export const VAdvancedDateMonth = defineComponent({
                           <button {...dayProps}>{day.label}</button>,
                           [[Ripple, !disabled]],
                         ))}
+                    {/* The second week has no days of another month. */}
+                    {weekIndex === 1 && dayIndex === 0 ? (
+                      <div
+                        ref={probeRef}
+                        class="v-advanced-date-picker__day-probe"
+                        aria-hidden="true"
+                      />
+                    ) : null}
                   </div>
                 )
               })}

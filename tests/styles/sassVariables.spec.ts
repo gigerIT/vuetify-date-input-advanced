@@ -27,7 +27,10 @@ describe('Sass variables', () => {
       '.v-advanced-date-picker__day--selected-disabled',
     )
     const weekdayRule = extractRule(css, '.v-advanced-date-picker__weekday')
-    const weekNumberRule = extractRule(css, '.v-advanced-date-picker__week-number')
+    const weekNumberRule = extractRule(
+      css,
+      '.v-advanced-date-picker__week-number',
+    )
 
     expect(css).toContain('--v-advanced-date-cell-size: 44px;')
     expect(css).toContain(
@@ -68,7 +71,10 @@ describe('Sass variables', () => {
     `)
     const dayRule = extractRule(css, '.v-advanced-date-picker__day')
     const weekdayRule = extractRule(css, '.v-advanced-date-picker__weekday')
-    const weekNumberRule = extractRule(css, '.v-advanced-date-picker__week-number')
+    const weekNumberRule = extractRule(
+      css,
+      '.v-advanced-date-picker__week-number',
+    )
 
     expect(css).toContain('--v-advanced-date-cell-size: 48px;')
     expect(css).toContain('--v-advanced-date-month-slide-duration: 0.32s;')
@@ -135,6 +141,64 @@ describe('Sass variables', () => {
     ]) {
       expect(root).toContain(` ${declaration}`)
       expect(picker).toContain(` ${declaration}`)
+    }
+  })
+
+  it('narrows the slide distance only for a step by one month', () => {
+    const css = compileStyles(
+      "@use 'styles/variables' with ($advanced-date-picker-month-slide-distance: 50px);",
+    )
+    const [root, ...queries] = css.split('@container')
+    const name = '--v-advanced-date-month-slide-distance'
+
+    // Apps read and override the one on :root.
+    expect(root).toContain(` ${name}: 50px;`)
+
+    const rules = queries.filter((query) => query.includes(` ${name}: 50px;`))
+    expect(rules).toHaveLength(1)
+    expect(rules[0]).toContain(`style(${name}: var(--_${name.slice(2)}))`)
+    expect(rules[0]).toContain(
+      ':where(.v-advanced-date-picker__months--step) > *',
+    )
+  })
+
+  it('wraps desktop months without outweighing one app class', () => {
+    const css = compileStyles(
+      "@use 'styles' with ($advanced-date-picker-week-number-column-width: 40px);",
+    )
+    const desktop =
+      ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked))'
+
+    for (const element of ['body', 'months-track']) {
+      expect(
+        extractRule(css, `${desktop} .v-advanced-date-picker__${element}`),
+      ).toContain('flex-wrap: wrap;')
+    }
+    expect(
+      extractRule(
+        css,
+        `${desktop} .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)`,
+      ),
+    ).toContain('40px;')
+    // Cells shrink to 8px below their size, but not below 36px, before months wrap.
+    const month = extractRule(css, `${desktop} .v-advanced-date-picker__month`)
+    expect(month).toContain('var(--v-advanced-date-cell-size) - 8px')
+    expect(month).toContain('36px')
+    // Wrapped months must stay reachable where a menu limits the height, without
+    // a scrollbar that takes width from them.
+    const scroller = extractRule(
+      css,
+      '.v-advanced-date-picker:where(:not(.v-advanced-date-picker--stacked))',
+    )
+    expect(scroller).toContain('overflow-y: auto;')
+    expect(scroller).toContain('scrollbar-width: none;')
+    // Apps hide or resize the presets with one class.
+    expect(css).not.toContain('.v-advanced-date-picker__presets.v-list')
+    // In a container narrower than one month, cells shrink.
+    for (const element of ['day-cell', 'day-placeholder']) {
+      expect(
+        extractRule(css, `.v-advanced-date-picker__${element}`),
+      ).not.toContain('min-inline-size: var(--v-advanced-date-cell-size)')
     }
   })
 })

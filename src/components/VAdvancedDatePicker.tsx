@@ -16,7 +16,7 @@ import {
   VToolbar,
   VToolbarTitle,
 } from 'vuetify/components'
-import { useDate, useDisplay } from 'vuetify'
+import { useDate, useDisplay, useRtl } from 'vuetify'
 
 import { useAdvancedDateGrid } from '@/composables/useAdvancedDateGrid'
 import {
@@ -93,6 +93,7 @@ export const VAdvancedDatePicker = defineComponent({
   setup(props, { emit, expose, slots }) {
     const adapter = useDate() as AdvancedDateAdapter<unknown>
     const display = useDisplay()
+    const { isRtl } = useRtl()
     const { tDateInputAdvanced } = useDateInputAdvancedLocale()
     const now = adapter.startOfDay(adapter.date() as unknown)
 
@@ -199,6 +200,29 @@ export const VAdvancedDatePicker = defineComponent({
       isReverse.value = adapter.isBefore(value, oldValue)
     })
 
+    // Months that stay visible slide to their neighbour's place. Any other change
+    // moves the whole track, or two different months would cross each other.
+    const isMonthStep = ref(false)
+
+    watch(navigation.visibleMonths, (months, oldMonths) => {
+      const isSame = (a?: unknown, b?: unknown) =>
+        !!a && !!b && adapter.isSameMonth(a, b)
+      const [track, leavingTrack] =
+        mobileWindow.containerRef.value?.querySelectorAll(
+          '.v-advanced-date-picker__months-track',
+        ) ?? []
+      const first = track?.firstElementChild as HTMLElement | null | undefined
+      const last = track?.lastElementChild as HTMLElement | null | undefined
+
+      isMonthStep.value =
+        (isSame(months[0], oldMonths[1]) || isSame(months[1], oldMonths[0])) &&
+        // While another slide still runs, its months are in no fixed place.
+        !leavingTrack &&
+        // Wrapped or stacked months have their neighbour in another row.
+        !!first &&
+        first.offsetTop === last?.offsetTop
+    })
+
     const grid = useAdvancedDateGrid({
       adapter,
       visibleMonths: mobileWindow.visibleMonths,
@@ -223,14 +247,13 @@ export const VAdvancedDatePicker = defineComponent({
     })
 
     const monthTransition = computed(() =>
-      isReverse.value
+      // Later months are on the left in RTL.
+      isReverse.value !== isRtl.value
         ? 'v-advanced-date-picker__calendar-slide-reverse'
         : 'v-advanced-date-picker__calendar-slide',
     )
     const monthsStyle = computed<Record<string, string>>(() => ({
       ...mobileWindow.monthsStyle.value,
-      // Slide by one rendered month plus the shared gap so adjacent months
-      // feel anchored during horizontal navigation.
       '--v-advanced-date-visible-month-count': String(
         mobileWindow.visibleMonths.value.length,
       ),
@@ -597,7 +620,9 @@ export const VAdvancedDatePicker = defineComponent({
       if (isMobileFullscreen.value) return renderFullscreenToolbar()
       if (!pickerTitle.value) return null
 
-      return <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
+      return (
+        <div class="v-advanced-date-picker__title">{pickerTitle.value}</div>
+      )
     }
 
     expose({
@@ -673,6 +698,7 @@ export const VAdvancedDatePicker = defineComponent({
               {
                 'v-advanced-date-picker__months--mobile-scroll':
                   isMobileScroll.value,
+                'v-advanced-date-picker__months--step': isMonthStep.value,
               },
             ]}
             style={monthsStyle.value}

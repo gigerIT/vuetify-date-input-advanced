@@ -17,6 +17,7 @@ $advanced-date-picker-day-inset: calc((var(--v-advanced-date-cell-size) - var(--
 $advanced-date-picker-gap: 24px !default
 $advanced-date-picker-month-slide-duration: 0.36s !default
 $advanced-date-picker-month-slide-easing: cubic-bezier(0.4, 0, 0.2, 1) !default
+$advanced-date-picker-month-slide-distance: calc((100% + var(--v-advanced-date-gap)) / var(--v-advanced-date-visible-month-count)) !default
 $advanced-date-picker-title-padding: 16px 20px 0 !default
 $advanced-date-picker-title-font-size: 1rem !default
 $advanced-date-picker-title-font-weight: 600 !default
@@ -55,8 +56,9 @@ $advanced-date-picker-preset-active-bg: transparent !default
 
 // :root resolves these defaults once and the picker inherits finished values. Keep
 // them here, because apps override, reference and read them. One that depends on
-// density or theme also needs a --_ copy and a style query at the end of this file:
-// that resolves it again on the picker, but only where nobody has overridden it.
+// density, theme or the month count also needs a --_ copy and a style query at the
+// end of this file: that resolves it again on the picker, but only where nobody has
+// overridden it.
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}
   --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
@@ -79,7 +81,8 @@ $advanced-date-picker-preset-active-bg: transparent !default
   --v-advanced-date-visible-month-count: 1
   --v-advanced-date-month-slide-duration: #{$advanced-date-picker-month-slide-duration}
   --v-advanced-date-month-slide-easing: #{$advanced-date-picker-month-slide-easing}
-  --v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
+  --v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
+  --_v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
 
 // Style queries ask the parent, so these rules sit on the picker's children.
 // :where() keeps them weaker than any override. Browsers without style queries
@@ -131,3 +134,10 @@ $advanced-date-picker-preset-active-bg: transparent !default
 @container style(--v-advanced-date-day-inset: var(--_v-advanced-date-day-inset))
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
+
+// :root has a month count of 1, so its distance is the whole track plus the gap.
+// The months element sets the real count: for a step by one month, its children
+// resolve the distance again, to one month plus the gap.
+@container style(--v-advanced-date-month-slide-distance: var(--_v-advanced-date-month-slide-distance))
+  :where(.v-advanced-date-picker__months--step) > *
+    --v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
