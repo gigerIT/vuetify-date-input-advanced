@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.7.2](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.7.1...v3.7.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **picker:** keep days round when an app hides the weekdays ([35c61fa](https://github.com/gigerIT/vuetify-date-input-advanced/commit/35c61fa5e8343e2ff679a408214b8312c5b808d3))
+* **picker:** keep days round when only their cells change size ([ffe80ed](https://github.com/gigerIT/vuetify-date-input-advanced/commit/ffe80eddb276658e0b72f74bc35806ca0dad0bd2))
+* **picker:** keep every day visible on desktop and slide by one month ([f89cf8c](https://github.com/gigerIT/vuetify-date-input-advanced/commit/f89cf8cc327806ed48693f54a3d7f02728858ef7))
+* **picker:** keep presets beside the month until its days would shrink ([71854da](https://github.com/gigerIT/vuetify-date-input-advanced/commit/71854dace9f22b160bee91255a588fb7c09ac217))
+* **picker:** let app classes override the desktop layout again ([5940dbb](https://github.com/gigerIT/vuetify-date-input-advanced/commit/5940dbbccaa50d0bd43d09860dca58644dc9a6a3))
+* **picker:** let each month keep its own days round ([38b57fa](https://github.com/gigerIT/vuetify-date-input-advanced/commit/38b57fab4c9334132604358c7dd2575777d1df8e))
+* **picker:** shrink desktop cells a little before months wrap ([125d440](https://github.com/gigerIT/vuetify-date-input-advanced/commit/125d4400d79030a51b66eeb3c241a4efbcd45e65))
+* **picker:** size shrunken days without a strut in every day ([86799e3](https://github.com/gigerIT/vuetify-date-input-advanced/commit/86799e314a071b28e7be0c7de075b87f11af5350))
+* **picker:** slide by one month with several visible months and follow RTL ([05d9412](https://github.com/gigerIT/vuetify-date-input-advanced/commit/05d94126eac2dd7d31a758a4321e17e499945c00))
+* **picker:** slide the whole track for jumps of more than one month ([7edf90f](https://github.com/gigerIT/vuetify-date-input-advanced/commit/7edf90ffc947a032104a322988c333ac400a12e6))
+* **picker:** wrap presets and months on desktop instead of clipping days ([2c40c35](https://github.com/gigerIT/vuetify-date-input-advanced/commit/2c40c35269313f51592dcea3ef98f97d3f9b76ed))
+
 ## [3.7.1](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.7.0...v3.7.1) (2026-12-31)
 
 
