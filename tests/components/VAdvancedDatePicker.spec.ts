@@ -1422,21 +1422,23 @@ describe('VAdvancedDatePicker', () => {
     },
   )
 
-  it('marks the months while their cells are narrower than high', async () => {
-    let resize = () => {}
-    const disconnect = vi.fn()
+  it('marks the months while their cells are narrower than high or than a day', async () => {
+    const observed = new Map<Element, () => void>()
     vi.stubGlobal(
       'ResizeObserver',
       class {
+        elements: Element[] = []
         constructor(private callback: () => void) {}
         // Vuetify components observe other elements.
         observe(element: Element) {
-          if (!element.matches('.v-advanced-date-picker__months')) return
-          resize = this.callback
-          this.disconnect = disconnect
+          if (!element.matches('.v-advanced-date-picker *')) return
+          this.elements.push(element)
+          observed.set(element, this.callback)
         }
         unobserve() {}
-        disconnect() {}
+        disconnect() {
+          this.elements.forEach((element) => observed.delete(element))
+        }
       },
     )
     let cellWidth = 39
@@ -1446,25 +1448,55 @@ describe('VAdvancedDatePicker', () => {
     const height = vi
       .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
       .mockReturnValue(44)
+    let stripMargin = '0px'
+    const original = window.getComputedStyle.bind(window)
+    const style = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((element, pseudo) =>
+        pseudo
+          ? ({ marginTop: stripMargin } as CSSStyleDeclaration)
+          : original(element),
+      )
     const narrow = '.v-advanced-date-picker__months--narrow'
     const wrapper = render(VAdvancedDatePicker, {
       props: { modelValue: null, month: 0, year: 2026 },
+      attachTo: document.body,
     })
+    // Only the cells resize here: the months element can keep its size.
+    const resizeCells = async () => {
+      await wrapper.vm.$nextTick()
+      const cells = [...observed.keys()].filter((element) =>
+        element.matches('.v-advanced-date-picker__day-cell'),
+      )
+      expect(cells).toHaveLength(1)
+      expect(cells[0].isConnected).toBe(true)
+      // A new day size changes the day only.
+      expect(
+        observed.has(cells[0].querySelector('.v-advanced-date-picker__day')!),
+      ).toBe(true)
+      observed.get(cells[0])!()
+      await wrapper.vm.$nextTick()
+      return cells[0]
+    }
 
-    await wrapper.vm.$nextTick()
-    resize()
-    await wrapper.vm.$nextTick()
+    const cell = await resizeCells()
     expect(wrapper.find(narrow).exists()).toBe(true)
 
+    // Another month brings new cells.
     cellWidth = 44
-    resize()
-    await wrapper.vm.$nextTick()
+    await wrapper.setProps({ month: 6 })
+    expect(await resizeCells()).not.toBe(cell)
     expect(wrapper.find(narrow).exists()).toBe(false)
 
+    stripMargin = '3px'
+    await resizeCells()
+    expect(wrapper.find(narrow).exists()).toBe(true)
+
     wrapper.unmount()
-    expect(disconnect).toHaveBeenCalled()
+    expect(observed.size).toBe(0)
     width.mockRestore()
     height.mockRestore()
+    style.mockRestore()
     vi.unstubAllGlobals()
   })
 

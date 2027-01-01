@@ -4,10 +4,12 @@ import {
   computed,
   defineComponent,
   nextTick,
+  onMounted,
+  onUpdated,
   ref,
+  shallowRef,
   toRef,
   watch,
-  watchEffect,
 } from 'vue'
 
 import {
@@ -220,20 +222,36 @@ export const VAdvancedDatePicker = defineComponent({
     })
 
     // CSS cannot tell that the cells had to shrink, which is when the day needs
-    // to follow their width to stay a circle.
+    // to follow their width to stay a circle. Watch a day and its cell, not the
+    // months: week numbers, density or another cell size can leave those as wide.
     const isNarrow = ref(false)
+    const dayRef = shallowRef<HTMLElement | null>()
 
-    watchEffect((onCleanup) => {
-      const months = mobileWindow.containerRef.value
-      if (!months) return
+    function updateDayRef() {
+      dayRef.value = mobileWindow.monthsTrackRef.value?.querySelector(
+        '.v-advanced-date-picker__day',
+      )
+    }
+
+    onMounted(updateDayRef)
+    onUpdated(updateDayRef)
+
+    watch(dayRef, (day, _, onCleanup) => {
+      const cell = day?.closest<HTMLElement>(
+        '.v-advanced-date-picker__day-cell',
+      )
+      // jsdom has no ResizeObserver.
+      if (!day || !cell || !('ResizeObserver' in window)) return
 
       const observer = new ResizeObserver(() => {
-        const cell = months.querySelector<HTMLElement>(
-          '.v-advanced-date-picker__day-cell',
-        )
-        isNarrow.value = !!cell && cell.offsetWidth < cell.offsetHeight
+        isNarrow.value =
+          cell.offsetWidth < cell.offsetHeight ||
+          // A day can be larger than its cell is high. The range strip has a
+          // margin where the cell is narrower than the day size.
+          parseFloat(getComputedStyle(cell, '::before').marginTop) > 0
       })
-      observer.observe(months)
+      observer.observe(cell)
+      observer.observe(day)
       onCleanup(() => observer.disconnect())
     })
 
