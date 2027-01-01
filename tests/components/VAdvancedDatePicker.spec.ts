@@ -1393,6 +1393,32 @@ describe('VAdvancedDatePicker', () => {
     ).toContain('--v-advanced-date-visible-month-count: 3;')
   })
 
+  it.each([
+    { direction: 'LTR', rtl: false, button: 'Next month', reverse: false },
+    { direction: 'LTR', rtl: false, button: 'Previous month', reverse: true },
+    { direction: 'RTL', rtl: true, button: 'Next month', reverse: true },
+    { direction: 'RTL', rtl: true, button: 'Previous month', reverse: false },
+  ])(
+    'slides towards the months it shows for $button in $direction',
+    async ({ rtl, button, reverse }) => {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: { modelValue: null, month: 0, year: 2026 },
+        attachTo: document.body,
+        vuetify: { locale: { rtl: { en: rtl } } },
+      })
+
+      await wrapper.find(`button[aria-label="${button}"]`).trigger('click')
+
+      const slide = 'v-advanced-date-picker__calendar-slide'
+      expect(
+        wrapper
+          .find(`.${slide}${reverse ? '-reverse' : ''}-enter-active`)
+          .exists(),
+      ).toBe(true)
+      wrapper.unmount()
+    },
+  )
+
   it('does not reuse the clicked previous button as the next button after navigation', async () => {
     const wrapper = render(VAdvancedDatePicker, {
       props: {

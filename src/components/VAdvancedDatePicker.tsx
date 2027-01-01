@@ -16,7 +16,7 @@ import {
   VToolbar,
   VToolbarTitle,
 } from 'vuetify/components'
-import { useDate, useDisplay } from 'vuetify'
+import { useDate, useDisplay, useRtl } from 'vuetify'
 
 import { useAdvancedDateGrid } from '@/composables/useAdvancedDateGrid'
 import {
@@ -93,6 +93,7 @@ export const VAdvancedDatePicker = defineComponent({
   setup(props, { emit, expose, slots }) {
     const adapter = useDate() as AdvancedDateAdapter<unknown>
     const display = useDisplay()
+    const { isRtl } = useRtl()
     const { tDateInputAdvanced } = useDateInputAdvancedLocale()
     const now = adapter.startOfDay(adapter.date() as unknown)
 
@@ -223,7 +224,8 @@ export const VAdvancedDatePicker = defineComponent({
     })
 
     const monthTransition = computed(() =>
-      isReverse.value
+      // Later months are on the left in RTL.
+      isReverse.value !== isRtl.value
         ? 'v-advanced-date-picker__calendar-slide-reverse'
         : 'v-advanced-date-picker__calendar-slide',
     )

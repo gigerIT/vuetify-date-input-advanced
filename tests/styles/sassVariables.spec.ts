@@ -138,6 +138,26 @@ describe('Sass variables', () => {
     }
   })
 
+  it('resolves the slide distance again below the element with the month count', () => {
+    const css = compileStyles("@use 'styles/variables';")
+    const [root, ...queries] = css.split('@container')
+    const name = '--v-advanced-date-month-slide-distance'
+    const query = queries.find((entry) =>
+      entry.startsWith(` style(${name}: var(--_${name.slice(2)}))`),
+    )
+
+    // Apps read and override the one on :root.
+    expect(root).toContain(
+      ` ${name}: calc(100% / var(--v-advanced-date-visible-month-count)`,
+    )
+    expect(query).toContain(
+      ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked) .v-advanced-date-picker__months) > *',
+    )
+    expect(query).toContain(
+      `${name}: max(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count), `,
+    )
+  })
+
   it('wraps desktop presets and months instead of clipping days', () => {
     const css = compileStyles(
       "@use 'styles' with ($advanced-date-picker-week-number-column-width: 40px);",

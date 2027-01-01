@@ -55,8 +55,9 @@ $advanced-date-picker-preset-active-bg: transparent !default
 
 // :root resolves these defaults once and the picker inherits finished values. Keep
 // them here, because apps override, reference and read them. One that depends on
-// density or theme also needs a --_ copy and a style query at the end of this file:
-// that resolves it again on the picker, but only where nobody has overridden it.
+// density, theme or the month count also needs a --_ copy and a style query at the
+// end of this file: that resolves it again on the picker, but only where nobody has
+// overridden it.
 :root
   --v-advanced-date-picker-color: #{$advanced-date-picker-color}
   --v-advanced-date-range-bg: #{$advanced-date-picker-range-bg}
@@ -80,6 +81,7 @@ $advanced-date-picker-preset-active-bg: transparent !default
   --v-advanced-date-month-slide-duration: #{$advanced-date-picker-month-slide-duration}
   --v-advanced-date-month-slide-easing: #{$advanced-date-picker-month-slide-easing}
   --v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
+  --_v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
 
 // Style queries ask the parent, so these rules sit on the picker's children.
 // :where() keeps them weaker than any override. Browsers without style queries
@@ -131,3 +133,10 @@ $advanced-date-picker-preset-active-bg: transparent !default
 @container style(--v-advanced-date-day-inset: var(--_v-advanced-date-day-inset))
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
+
+// The months element sets the real month count, so its children resolve the
+// distance again: one month plus the gap, or the whole track where the months
+// wrap. Stacked pickers keep the distance from :root, which is the whole track.
+@container style(--v-advanced-date-month-slide-distance: var(--_v-advanced-date-month-slide-distance))
+  :where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked) .v-advanced-date-picker__months) > *
+    --v-advanced-date-month-slide-distance: max(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count), min(100% + var(--v-advanced-date-gap), (var(--_v-advanced-date-months-min-width, 0px) - 100%) * 9999))
