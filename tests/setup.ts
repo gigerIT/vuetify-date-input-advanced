@@ -13,3 +13,20 @@ globalThis.visualViewport = {
   pageTop: 0,
   scale: 1,
 } as unknown as VisualViewport
+
+// jsdom keeps its top-level viewport at 1024px. Tests choose a width through
+// window.innerWidth, so width queries, which Vuetify's breakpoints use, must
+// follow it.
+const matchMedia = window.matchMedia.bind(window)
+window.matchMedia = (query) => {
+  const list = matchMedia(query)
+  const minWidth = /^\(min-width:\s*([\d.]+)px\)$/.exec(query)
+
+  if (minWidth) {
+    Object.defineProperty(list, 'matches', {
+      get: () => window.innerWidth >= Number(minWidth[1]),
+    })
+  }
+
+  return list
+}
