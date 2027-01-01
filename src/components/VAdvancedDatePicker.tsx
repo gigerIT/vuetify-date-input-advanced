@@ -7,6 +7,7 @@ import {
   ref,
   toRef,
   watch,
+  watchEffect,
 } from 'vue'
 
 import {
@@ -216,6 +217,24 @@ export const VAdvancedDatePicker = defineComponent({
         // Wrapped or stacked months have their neighbour in another row.
         !!first &&
         first.offsetTop === last?.offsetTop
+    })
+
+    // CSS cannot tell that the cells had to shrink, which is when the day needs
+    // to follow their width to stay a circle.
+    const isNarrow = ref(false)
+
+    watchEffect((onCleanup) => {
+      const months = mobileWindow.containerRef.value
+      if (!months) return
+
+      const observer = new ResizeObserver(() => {
+        const cell = months.querySelector<HTMLElement>(
+          '.v-advanced-date-picker__day-cell',
+        )
+        isNarrow.value = !!cell && cell.offsetWidth < cell.offsetHeight
+      })
+      observer.observe(months)
+      onCleanup(() => observer.disconnect())
     })
 
     const grid = useAdvancedDateGrid({
@@ -693,6 +712,7 @@ export const VAdvancedDatePicker = defineComponent({
               {
                 'v-advanced-date-picker__months--mobile-scroll':
                   isMobileScroll.value,
+                'v-advanced-date-picker__months--narrow': isNarrow.value,
                 'v-advanced-date-picker__months--step': isMonthStep.value,
               },
             ]}

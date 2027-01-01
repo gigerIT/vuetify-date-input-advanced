@@ -165,10 +165,7 @@ export const VAdvancedDateMonth = defineComponent({
                           props: dayProps,
                         }) ??
                         withDirectives(
-                          <button {...dayProps}>
-                            {day.label}
-                            <span class="v-advanced-date-picker__day-strut" />
-                          </button>,
+                          <button {...dayProps}>{day.label}</button>,
                           [[Ripple, !disabled]],
                         ))}
                   </div>

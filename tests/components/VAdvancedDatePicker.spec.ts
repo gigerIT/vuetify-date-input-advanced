@@ -1,6 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
 import { aliases as mdAliases, md } from 'vuetify/iconsets/md'
 import { aliases as mdiAliases, mdi as mdiClassSet } from 'vuetify/iconsets/mdi'
 import {
@@ -1423,21 +1422,50 @@ describe('VAdvancedDatePicker', () => {
     },
   )
 
-  it('lets only its own day button follow the width of a shrunken cell', () => {
-    const strut =
-      '.v-advanced-date-picker__day > .v-advanced-date-picker__day-strut'
-    const props = { modelValue: null, month: 0, year: 2026, months: 1 }
-    const own = render(VAdvancedDatePicker, { props })
-    const slotted = render(VAdvancedDatePicker, {
-      props,
-      slots: { day: ({ props: day }: any) => h('button', day, 'x') },
+  it('marks the months while their cells are narrower than high', async () => {
+    let resize = () => {}
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        // Vuetify components observe other elements.
+        observe(element: Element) {
+          if (!element.matches('.v-advanced-date-picker__months')) return
+          resize = this.callback
+          this.disconnect = disconnect
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    let cellWidth = 39
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(() => cellWidth)
+    const height = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockReturnValue(44)
+    const narrow = '.v-advanced-date-picker__months--narrow'
+    const wrapper = render(VAdvancedDatePicker, {
+      props: { modelValue: null, month: 0, year: 2026 },
     })
 
-    expect(own.findAll(strut)).toHaveLength(31)
-    expect(own.find('.v-advanced-date-picker__day').text()).toBe('1')
-    // A height that grows with the strut could change what the slot renders.
-    expect(slotted.findAll('.v-advanced-date-picker__day')).toHaveLength(31)
-    expect(slotted.find(strut).exists()).toBe(false)
+    await wrapper.vm.$nextTick()
+    resize()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find(narrow).exists()).toBe(true)
+
+    cellWidth = 44
+    resize()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find(narrow).exists()).toBe(false)
+
+    wrapper.unmount()
+    expect(disconnect).toHaveBeenCalled()
+    width.mockRestore()
+    height.mockRestore()
+    vi.unstubAllGlobals()
   })
 
   describe('slide distance', () => {

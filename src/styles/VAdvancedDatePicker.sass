@@ -312,14 +312,12 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   content: ''
   position: absolute
   inset-block: var(--v-advanced-date-day-inset)
+  // Where a cell is narrower than a day, the strip gets as low as the day:
+  // percentage margins resolve against the cell width.
+  margin-block: max(0px, var(--v-advanced-date-day-size) / 2 - 50%)
   inset-inline: 0
   background: transparent
   z-index: 0
-
-// Where a cell is narrower than a day, the strip gets as low as the day:
-// percentage margins resolve against the cell width. :where() lets one app class win.
-:where(.v-advanced-date-picker__day-cell)::before
-  margin-block: max(0px, var(--v-advanced-date-day-size) / 2 - 50%)
 
 .v-advanced-date-picker__day-cell--in-range::before
   background: var(--v-advanced-date-range-bg)
@@ -362,21 +360,6 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   align-items: center
   justify-content: center
 
-// The strut keeps the day a circle in a cell that had to shrink: its percentage
-// padding resolves against the width of the day. Unlike an aspect ratio, it never
-// makes a day higher that an app stretches to a wide cell.
-.v-advanced-date-picker__day:where(:has(> .v-advanced-date-picker__day-strut))
-  block-size: auto
-  padding: 0
-
-.v-advanced-date-picker__day-strut
-  padding-block-start: min(100%, var(--v-advanced-date-day-size))
-
-// Here 100% would be the width of the cell, which can be much wider than high.
-@container style(--v-advanced-date-day-size: 100%)
-  .v-advanced-date-picker__day-strut
-    padding-block-start: min(100%, var(--v-advanced-date-cell-size))
-
 // The same cap for a day that an app sizes with its own rule.
 @container not style(--v-advanced-date-cell-size: var(--_v-advanced-date-cell-size))
   :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
@@ -386,8 +369,9 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
 :where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
   max-inline-size: 100%
 
-// Stacked pickers also keep a day from a slot a circle.
-:where(.v-advanced-date-picker--stacked) .v-advanced-date-picker__day
+// Stacked pickers and shrunken cells also keep it a circle. In other cells the day
+// keeps its height, because apps may stretch it to a cell much wider than high.
+:where(.v-advanced-date-picker--stacked, .v-advanced-date-picker__months--narrow) .v-advanced-date-picker__day
   min-block-size: 0
   // Not auto: a flex row in a day slot would stretch the day.
   block-size: fit-content
