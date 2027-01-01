@@ -1,5 +1,11 @@
 import type { PropType } from 'vue'
-import { defineComponent, withDirectives } from 'vue'
+import {
+  defineComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  withDirectives,
+} from 'vue'
 
 import { Ripple } from 'vuetify/directives'
 
@@ -33,9 +39,33 @@ export const VAdvancedDateMonth = defineComponent({
   setup(props, { emit, slots }) {
     const { tDateInputAdvanced } = useDateInputAdvancedTranslation()
 
+    // CSS cannot tell that the cells had to shrink, which is when the day needs
+    // to follow their width to stay a circle. The probe is as wide as a day wants
+    // to be, inside a weekday, which is as wide as a cell.
+    const probeRef = ref<HTMLElement>()
+    const isNarrow = ref(false)
+    let observer: ResizeObserver | undefined
+
+    onMounted(() => {
+      const probe = probeRef.value
+      const weekday = probe?.parentElement
+      // jsdom has no ResizeObserver.
+      if (!weekday || !('ResizeObserver' in window)) return
+
+      observer = new ResizeObserver(() => {
+        isNarrow.value = weekday.offsetWidth < probe.offsetWidth
+      })
+      observer.observe(weekday)
+      observer.observe(probe)
+    })
+    onBeforeUnmount(() => observer?.disconnect())
+
     return () => (
       <section
-        class="v-advanced-date-picker__month"
+        class={[
+          'v-advanced-date-picker__month',
+          { 'v-advanced-date-picker__month--narrow': isNarrow.value },
+        ]}
         aria-labelledby={`month-${props.month.key}`}
         data-month={props.month.key}
       >
@@ -60,6 +90,9 @@ export const VAdvancedDateMonth = defineComponent({
               class="v-advanced-date-picker__weekday"
             >
               {weekday}
+              {index === 0 ? (
+                <div ref={probeRef} class="v-advanced-date-picker__day-probe" />
+              ) : null}
             </div>
           ))}
         </div>

@@ -238,9 +238,9 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
 
   // Full cells where there is room: a flexible column adds its content to the
   // preferred width of the month, but not to the least width.
-  .v-advanced-date-picker__weekday::after
+  .v-advanced-date-picker__weekday-row::after
     content: ''
-    display: block
+    grid-column: -2 / -1
     inline-size: var(--v-advanced-date-cell-size)
     max-inline-size: 100%
 
@@ -266,7 +266,7 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   grid-template-columns: repeat(7, minmax(0, 1fr))
 
 .v-advanced-date-picker__weekday-row
-  gap: $advanced-date-picker-weekday-gap
+  column-gap: $advanced-date-picker-weekday-gap
 
 .v-advanced-date-picker__weekday-row
   margin-bottom: $advanced-date-picker-weekday-margin-bottom
@@ -365,13 +365,24 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
     max-block-size: var(--v-advanced-date-cell-size)
 
+// Wider than its weekday where a cell is narrower than it is high or than a day.
+.v-advanced-date-picker__weekday:has(> .v-advanced-date-picker__day-probe)
+  position: relative
+
+.v-advanced-date-picker__day-probe
+  position: absolute
+  inset-block-start: 0
+  inset-inline-start: 0
+  inline-size: max(var(--v-advanced-date-cell-size), var(--v-advanced-date-day-size))
+  visibility: hidden
+
 // Like the day, a day slot that wraps it stays inside a cell that had to shrink.
 :where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
   max-inline-size: 100%
 
 // Stacked pickers and shrunken cells also keep it a circle. In other cells the day
 // keeps its height, because apps may stretch it to a cell much wider than high.
-:where(.v-advanced-date-picker--stacked, .v-advanced-date-picker__months--narrow) .v-advanced-date-picker__day
+:where(.v-advanced-date-picker--stacked, .v-advanced-date-picker__month--narrow) .v-advanced-date-picker__day
   min-block-size: 0
   // Not auto: a flex row in a day slot would stretch the day.
   block-size: fit-content

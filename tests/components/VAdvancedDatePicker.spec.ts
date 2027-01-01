@@ -1,5 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aliases as mdAliases, md } from 'vuetify/iconsets/md'
 import { aliases as mdiAliases, mdi as mdiClassSet } from 'vuetify/iconsets/mdi'
 import {
@@ -1422,82 +1422,118 @@ describe('VAdvancedDatePicker', () => {
     },
   )
 
-  it('marks the months while their cells are narrower than high or than a day', async () => {
+  describe('in cells narrower than a day', () => {
     const observed = new Map<Element, () => void>()
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        elements: Element[] = []
-        constructor(private callback: () => void) {}
-        // Vuetify components observe other elements.
-        observe(element: Element) {
-          if (!element.matches('.v-advanced-date-picker *')) return
-          this.elements.push(element)
-          observed.set(element, this.callback)
-        }
-        unobserve() {}
-        disconnect() {
-          this.elements.forEach((element) => observed.delete(element))
-        }
-      },
-    )
+    const track = '.v-advanced-date-picker__months-track'
+    const innerWidth = window.innerWidth
     let cellWidth = 39
-    const width = vi
-      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
-      .mockImplementation(() => cellWidth)
-    const height = vi
-      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockReturnValue(44)
-    let stripMargin = '0px'
-    const original = window.getComputedStyle.bind(window)
-    const style = vi
-      .spyOn(window, 'getComputedStyle')
-      .mockImplementation((element, pseudo) =>
-        pseudo
-          ? ({ marginTop: stripMargin } as CSSStyleDeclaration)
-          : original(element),
+
+    beforeEach(() => {
+      cellWidth = 39
+      observed.clear()
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          elements: Element[] = []
+          constructor(private callback: () => void) {}
+          observe(element: Element) {
+            // Vuetify components observe other elements.
+            if (!element.closest('.v-advanced-date-picker__months')) return
+            this.elements.push(element)
+            observed.set(element, this.callback)
+          }
+          unobserve() {}
+          disconnect() {
+            this.elements.forEach((element) => observed.delete(element))
+          }
+        },
       )
-    const narrow = '.v-advanced-date-picker__months--narrow'
-    const wrapper = render(VAdvancedDatePicker, {
-      props: { modelValue: null, month: 0, year: 2026 },
-      attachTo: document.body,
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+        function (this: HTMLElement) {
+          // A removed element has no size.
+          if (!this.isConnected) return 0
+          return this.matches('.v-advanced-date-picker__day-probe')
+            ? 44
+            : cellWidth
+        },
+      )
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+        function (this: HTMLElement) {
+          return this.isConnected ? 44 : 0
+        },
+      )
     })
-    // Only the cells resize here: the months element can keep its size.
-    const resizeCells = async () => {
-      await wrapper.vm.$nextTick()
-      const cells = [...observed.keys()].filter((element) =>
-        element.matches('.v-advanced-date-picker__day-cell'),
-      )
-      expect(cells).toHaveLength(1)
-      expect(cells[0].isConnected).toBe(true)
-      // A new day size changes the day only.
-      expect(
-        observed.has(cells[0].querySelector('.v-advanced-date-picker__day')!),
-      ).toBe(true)
-      observed.get(cells[0])!()
-      await wrapper.vm.$nextTick()
-      return cells[0]
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+      window.innerWidth = innerWidth
+      window.dispatchEvent(new Event('resize'))
+    })
+
+    function renderPicker(props = {}) {
+      return render(VAdvancedDatePicker, {
+        props: { modelValue: null, month: 0, year: 2026, ...props },
+        attachTo: document.body,
+      })
     }
 
-    const cell = await resizeCells()
-    expect(wrapper.find(narrow).exists()).toBe(true)
+    async function settle(wrapper: VueWrapper<any>) {
+      await vi.waitFor(() => expect(wrapper.findAll(track)).toHaveLength(1))
+      observed.forEach((callback) => callback())
+      await wrapper.vm.$nextTick()
+    }
 
-    // Another month brings new cells.
-    cellWidth = 44
-    await wrapper.setProps({ month: 6 })
-    expect(await resizeCells()).not.toBe(cell)
-    expect(wrapper.find(narrow).exists()).toBe(false)
+    const expectNarrow = (wrapper: VueWrapper<any>, expected: boolean) =>
+      wrapper
+        .findAll('.v-advanced-date-picker__day')
+        .forEach((day) =>
+          expect(!!day.element.closest('[class*="--narrow"]')).toBe(expected),
+        )
 
-    stripMargin = '3px'
-    await resizeCells()
-    expect(wrapper.find(narrow).exists()).toBe(true)
+    it('lets days follow the cell width, also after the picker changes its month', async () => {
+      const wrapper = renderPicker()
+      await settle(wrapper)
+      expectNarrow(wrapper, true)
 
-    wrapper.unmount()
-    expect(observed.size).toBe(0)
-    width.mockRestore()
-    height.mockRestore()
-    style.mockRestore()
-    vi.unstubAllGlobals()
+      // These render the slot of the card, not the picker.
+      for (const button of ['Next month', 'Previous month']) {
+        await wrapper.find(`button[aria-label="${button}"]`).trigger('click')
+        await settle(wrapper)
+        expectNarrow(wrapper, true)
+      }
+
+      cellWidth = 44
+      await settle(wrapper)
+      expectNarrow(wrapper, false)
+
+      wrapper.unmount()
+      expect(observed.size).toBe(0)
+    })
+
+    it('keeps following it from a mobile list to a desktop slide', async () => {
+      window.innerWidth = 700
+      const wrapper = renderPicker({ mobilePresentation: 'inline' })
+      await settle(wrapper)
+      expect(
+        wrapper.find('.v-advanced-date-picker__months--mobile-scroll').exists(),
+      ).toBe(true)
+
+      window.innerWidth = 1400
+      window.dispatchEvent(new Event('resize'))
+      await wrapper.vm.$nextTick()
+      await settle(wrapper)
+      expect(
+        wrapper.find('.v-advanced-date-picker__months-viewport').exists(),
+      ).toBe(true)
+      expectNarrow(wrapper, true)
+
+      await wrapper.find('button[aria-label="Next month"]').trigger('click')
+      expect(
+        wrapper.find('.v-advanced-date-picker__months--step').exists(),
+      ).toBe(true)
+      wrapper.unmount()
+    })
   })
 
   describe('slide distance', () => {
@@ -1555,6 +1591,11 @@ describe('VAdvancedDatePicker', () => {
       // A class left over from a step must not survive a jump.
       await next(wrapper)
       expect(wrapper.find(step).exists()).toBe(true)
+      await vi.waitFor(() =>
+        expect(
+          wrapper.findAll('.v-advanced-date-picker__months-track'),
+        ).toHaveLength(1),
+      )
 
       const before = wrapper.find('.v-advanced-date-picker__months').text()
       await navigate(wrapper)
@@ -1564,6 +1605,17 @@ describe('VAdvancedDatePicker', () => {
         before,
       )
       expect(wrapper.find(step).exists()).toBe(isStep)
+      wrapper.unmount()
+    })
+
+    it('is the whole track while another slide still runs', async () => {
+      const wrapper = renderPicker()
+
+      await next(wrapper)
+      expect(wrapper.find(step).exists()).toBe(true)
+      await next(wrapper)
+
+      expect(wrapper.find(step).exists()).toBe(false)
       wrapper.unmount()
     })
 

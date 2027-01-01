@@ -4,10 +4,7 @@ import {
   computed,
   defineComponent,
   nextTick,
-  onMounted,
-  onUpdated,
   ref,
-  shallowRef,
   toRef,
   watch,
 } from 'vue'
@@ -210,49 +207,20 @@ export const VAdvancedDatePicker = defineComponent({
     watch(navigation.visibleMonths, (months, oldMonths) => {
       const isSame = (a?: unknown, b?: unknown) =>
         !!a && !!b && adapter.isSameMonth(a, b)
-      const track = mobileWindow.monthsTrackRef.value
+      const [track, leavingTrack] =
+        mobileWindow.containerRef.value?.querySelectorAll(
+          '.v-advanced-date-picker__months-track',
+        ) ?? []
       const first = track?.firstElementChild as HTMLElement | null | undefined
       const last = track?.lastElementChild as HTMLElement | null | undefined
 
       isMonthStep.value =
         (isSame(months[0], oldMonths[1]) || isSame(months[1], oldMonths[0])) &&
+        // While another slide still runs, its months are in no fixed place.
+        !leavingTrack &&
         // Wrapped or stacked months have their neighbour in another row.
         !!first &&
         first.offsetTop === last?.offsetTop
-    })
-
-    // CSS cannot tell that the cells had to shrink, which is when the day needs
-    // to follow their width to stay a circle. Watch a day and its cell, not the
-    // months: week numbers, density or another cell size can leave those as wide.
-    const isNarrow = ref(false)
-    const dayRef = shallowRef<HTMLElement | null>()
-
-    function updateDayRef() {
-      dayRef.value = mobileWindow.monthsTrackRef.value?.querySelector(
-        '.v-advanced-date-picker__day',
-      )
-    }
-
-    onMounted(updateDayRef)
-    onUpdated(updateDayRef)
-
-    watch(dayRef, (day, _, onCleanup) => {
-      const cell = day?.closest<HTMLElement>(
-        '.v-advanced-date-picker__day-cell',
-      )
-      // jsdom has no ResizeObserver.
-      if (!day || !cell || !('ResizeObserver' in window)) return
-
-      const observer = new ResizeObserver(() => {
-        isNarrow.value =
-          cell.offsetWidth < cell.offsetHeight ||
-          // A day can be larger than its cell is high. The range strip has a
-          // margin where the cell is narrower than the day size.
-          parseFloat(getComputedStyle(cell, '::before').marginTop) > 0
-      })
-      observer.observe(cell)
-      observer.observe(day)
-      onCleanup(() => observer.disconnect())
     })
 
     const grid = useAdvancedDateGrid({
@@ -730,7 +698,6 @@ export const VAdvancedDatePicker = defineComponent({
               {
                 'v-advanced-date-picker__months--mobile-scroll':
                   isMobileScroll.value,
-                'v-advanced-date-picker__months--narrow': isNarrow.value,
                 'v-advanced-date-picker__months--step': isMonthStep.value,
               },
             ]}
