@@ -38,6 +38,8 @@ export default defineConfig({
         id === 'vuetify' ||
         id.startsWith('vuetify/'),
       output: {
+        // The source is strict ES modules; say so in the CommonJS build too.
+        strict: true,
         globals: {
           vue: 'Vue',
           vuetify: 'Vuetify',

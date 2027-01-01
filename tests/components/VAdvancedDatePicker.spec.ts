@@ -511,7 +511,7 @@ describe('VAdvancedDatePicker', () => {
   })
 
   it('keeps the second month of the top row as the displayed month', async () => {
-    // Two months per row, 400px high.
+    // Two months per row, 376px high, with the 24px gap between the rows.
     const offsetTop = vi
       .spyOn(HTMLElement.prototype, 'offsetTop', 'get')
       .mockImplementation(function (this: HTMLElement) {
@@ -520,7 +520,7 @@ describe('VAdvancedDatePicker', () => {
       })
     const offsetHeight = vi
       .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockReturnValue(400)
+      .mockReturnValue(376)
 
     try {
       await runWithWindowWidth(async () => {
