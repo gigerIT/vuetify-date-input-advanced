@@ -162,31 +162,34 @@ describe('Sass variables', () => {
     )
   })
 
-  it('wraps desktop presets and months instead of clipping days', () => {
+  it('wraps desktop months without outweighing one app class', () => {
     const css = compileStyles(
       "@use 'styles' with ($advanced-date-picker-week-number-column-width: 40px);",
     )
     const desktop =
       ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked))'
-    const months = `${desktop} .v-advanced-date-picker__months`
 
-    expect(
-      extractRule(css, `${desktop} .v-advanced-date-picker__body`),
-    ).toContain('flex-wrap: wrap;')
-    expect(extractRule(css, months)).toContain(
-      'flex: 99999 1 var(--_v-advanced-date-months-min-width);',
-    )
-    expect(
-      extractRule(css, `${months}:has(.v-advanced-date-picker__week-label)`),
-    ).toContain('--_v-advanced-date-week-number-width: 40px;')
-    expect(extractRule(css, `${months}-track`)).toContain('flex-wrap: wrap;')
-    // Wrapped months must stay reachable where a menu limits the height.
+    for (const element of ['body', 'months-track']) {
+      expect(
+        extractRule(css, `${desktop} .v-advanced-date-picker__${element}`),
+      ).toContain('flex-wrap: wrap;')
+    }
     expect(
       extractRule(
         css,
-        '.v-advanced-date-picker:not(.v-advanced-date-picker--stacked)',
+        `${desktop} .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)`,
       ),
-    ).toContain('overflow-y: auto;')
+    ).toContain('40px;')
+    // Wrapped months must stay reachable where a menu limits the height, without
+    // a scrollbar that takes width from them.
+    const scroller = extractRule(
+      css,
+      '.v-advanced-date-picker:where(:not(.v-advanced-date-picker--stacked))',
+    )
+    expect(scroller).toContain('overflow-y: auto;')
+    expect(scroller).toContain('scrollbar-width: none;')
+    // Apps hide or resize the presets with one class.
+    expect(css).not.toContain('.v-advanced-date-picker__presets.v-list')
     // In a container narrower than one month, cells shrink.
     for (const element of ['day-cell', 'day-placeholder']) {
       expect(

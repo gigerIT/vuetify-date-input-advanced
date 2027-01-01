@@ -6,8 +6,10 @@
   overflow: hidden
 
 // A menu limits the height: months that wrap must stay reachable in a low window.
-.v-advanced-date-picker:not(.v-advanced-date-picker--stacked)
+// A scrollbar would take the width that keeps the months beside the presets.
+.v-advanced-date-picker:where(:not(.v-advanced-date-picker--stacked))
   overflow-y: auto
+  scrollbar-width: none
 
 .v-advanced-date-picker--stacked
   display: block
@@ -202,44 +204,25 @@
   flex: 1 1 0
   min-inline-size: 0
 
-// Where a desktop picker gets less room than it asks for, the presets move above
-// the months first, then the months wrap. Only a container narrower than one
-// month narrows the days. :where() lets one app class win.
+// Where a desktop picker gets less room than it asks for, its months wrap. The
+// presets move above them only where not even one month fits beside. Cells give
+// up the space around the day first, and get narrower than a day only in a
+// container narrower than one month. :where() keeps these rules as weak as the
+// ones above, so an app class still wins.
 :where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked))
   .v-advanced-date-picker__body
     flex-wrap: wrap
-    overflow: hidden
 
-  // Two classes, to win over the rules of VList.
-  .v-advanced-date-picker__presets.v-list
-    display: grid
-    // One column at its own width, more of them above the months.
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--v-advanced-date-preset-width)), 1fr))
-    align-content: start
-    align-items: end
-    flex: 1 1 var(--v-advanced-date-preset-width)
-
+  // One month wide at least, whatever padding an app gives this element.
   .v-advanced-date-picker__months
-    --_v-advanced-date-week-number-width: 0px
-    // Cells may give up the 2px around the day before anything moves.
-    --_v-advanced-date-month-min-width: calc(max(var(--v-advanced-date-cell-size) - 2px, var(--v-advanced-date-day-size)) * 7 + var(--_v-advanced-date-week-number-width))
-    --_v-advanced-date-months-min-width: calc((var(--_v-advanced-date-month-min-width) + var(--v-advanced-date-gap)) * var(--v-advanced-date-visible-month-count) - var(--v-advanced-date-gap))
-    box-sizing: content-box
-    // Next to the presets, the months take all the room that is left.
-    flex: 99999 1 var(--_v-advanced-date-months-min-width)
-
-    // Vuetify lets every element inherit box-sizing.
-    > *
-      box-sizing: border-box
-
-  .v-advanced-date-picker__months:has(.v-advanced-date-picker__week-label)
-    --_v-advanced-date-week-number-width: #{$advanced-date-picker-week-number-column-width}
+    flex-basis: min-content
 
   .v-advanced-date-picker__months-track
     flex-wrap: wrap
 
   .v-advanced-date-picker__month
-    flex: 1 1 min(100%, var(--_v-advanced-date-month-min-width))
+    --_v-advanced-date-week-number-width: 0px
+    flex: 1 1 min(100%, calc((var(--v-advanced-date-cell-size) - #{$advanced-date-picker-day-diff}) * 7 + var(--_v-advanced-date-week-number-width)))
 
     // Asks for seven full cells without forcing them: the percentage only
     // counts once the month has its width.
@@ -249,14 +232,8 @@
       inline-size: calc(var(--v-advanced-date-cell-size) * 7 + var(--_v-advanced-date-week-number-width))
       max-inline-size: 100%
 
-  // The body clips whichever of these two lines is not between its neighbours:
-  // the vertical one behind presets above the months, else the one on top.
-  .v-advanced-date-picker__presets + .v-divider
-    margin-inline: 0 -1px
-
-  .v-advanced-date-picker__presets + .v-divider + .v-advanced-date-picker__months
-    margin-block-start: -1px
-    border-block-start: thin solid rgba(var(--v-border-color), var(--v-border-opacity))
+  .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)
+    --_v-advanced-date-week-number-width: #{$advanced-date-picker-week-number-column-width}
 
 .v-advanced-date-picker__month-label
   position: relative
@@ -354,6 +331,7 @@
 .v-advanced-date-picker__day
   inline-size: var(--v-advanced-date-day-size)
   min-inline-size: 0
+  max-inline-size: 100%
   block-size: var(--v-advanced-date-day-size)
   border: 0
   border-radius: $advanced-date-picker-day-border-radius
@@ -377,8 +355,7 @@
   :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
     max-block-size: var(--v-advanced-date-cell-size)
 
-// Keep the day, and a day slot that wraps it, inside a cell that had to shrink.
-.v-advanced-date-picker__day,
+// Like the day, a day slot that wraps it stays inside a cell that had to shrink.
 :where(.v-advanced-date-picker__day-cell) > :where(:has(.v-advanced-date-picker__day))
   max-inline-size: 100%
 

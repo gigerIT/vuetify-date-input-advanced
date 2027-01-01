@@ -707,10 +707,10 @@ By default, `--v-advanced-date-day-size` and
 `--v-advanced-date-cell-size`, so a runtime cell-size override keeps the grid
 and range highlights aligned unless you also override the inner variables.
 
-On desktop the picker is as wide as its content. In a narrower container the
-presets move above the months, then the months wrap onto several rows, so every
-day stays visible at its size. Only a container narrower than one month narrows
-the days.
+On desktop the picker is as wide as its content. In a narrower container its
+months wrap onto several rows, and the presets move above them where not even
+one month fits beside. Every day stays visible; only a container narrower than
+one month narrows the days.
 
 With `density="comfortable"` the default cell size is 4px smaller and with
 `density="compact"` 8px smaller. Stacked pickers, as on phones, stay at 4px so
