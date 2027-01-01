@@ -180,6 +180,10 @@ describe('Sass variables', () => {
         `${desktop} .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)`,
       ),
     ).toContain('40px;')
+    // Cells shrink to 8px below their size, but not below 36px, before months wrap.
+    const month = extractRule(css, `${desktop} .v-advanced-date-picker__month`)
+    expect(month).toContain('var(--v-advanced-date-cell-size) - 8px')
+    expect(month).toContain('36px')
     // Wrapped months must stay reachable where a menu limits the height, without
     // a scrollbar that takes width from them.
     const scroller = extractRule(

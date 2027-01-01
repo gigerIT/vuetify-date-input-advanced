@@ -1,5 +1,6 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { aliases as mdAliases, md } from 'vuetify/iconsets/md'
 import { aliases as mdiAliases, mdi as mdiClassSet } from 'vuetify/iconsets/mdi'
 import {
@@ -1421,6 +1422,23 @@ describe('VAdvancedDatePicker', () => {
       wrapper.unmount()
     },
   )
+
+  it('lets only its own day button follow the width of a shrunken cell', () => {
+    const strut =
+      '.v-advanced-date-picker__day > .v-advanced-date-picker__day-strut'
+    const props = { modelValue: null, month: 0, year: 2026, months: 1 }
+    const own = render(VAdvancedDatePicker, { props })
+    const slotted = render(VAdvancedDatePicker, {
+      props,
+      slots: { day: ({ props: day }: any) => h('button', day, 'x') },
+    })
+
+    expect(own.findAll(strut)).toHaveLength(31)
+    expect(own.find('.v-advanced-date-picker__day').text()).toBe('1')
+    // A height that grows with the strut could change what the slot renders.
+    expect(slotted.findAll('.v-advanced-date-picker__day')).toHaveLength(31)
+    expect(slotted.find(strut).exists()).toBe(false)
+  })
 
   describe('slide distance', () => {
     const step = '.v-advanced-date-picker__months--step'
