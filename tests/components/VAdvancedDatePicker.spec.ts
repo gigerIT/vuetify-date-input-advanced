@@ -1452,9 +1452,11 @@ describe('VAdvancedDatePicker', () => {
         function (this: HTMLElement) {
           // A removed element has no size.
           if (!this.isConnected) return 0
-          return this.matches('.v-advanced-date-picker__day-probe')
-            ? 44
-            : cellWidth
+          if (this.matches('.v-advanced-date-picker__day-probe')) return 44
+          // Apps may hide other parts, such as the weekdays.
+          return this.matches('.v-advanced-date-picker__day-cell')
+            ? cellWidth
+            : 0
         },
       )
       vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
@@ -1502,6 +1504,11 @@ describe('VAdvancedDatePicker', () => {
         await settle(wrapper)
         expectNarrow(wrapper, true)
       }
+
+      // Replaces the observed cell.
+      await wrapper.setProps({ firstDayOfWeek: 3 })
+      await settle(wrapper)
+      expectNarrow(wrapper, true)
 
       cellWidth = 44
       await settle(wrapper)

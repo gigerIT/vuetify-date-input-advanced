@@ -365,10 +365,7 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   :where(.v-advanced-date-picker--density-comfortable, .v-advanced-date-picker--density-compact) .v-advanced-date-picker__day
     max-block-size: var(--v-advanced-date-cell-size)
 
-// Wider than its weekday where a cell is narrower than it is high or than a day.
-.v-advanced-date-picker__weekday:has(> .v-advanced-date-picker__day-probe)
-  position: relative
-
+// Wider than its cell where that is narrower than a full cell or a day.
 .v-advanced-date-picker__day-probe
   position: absolute
   inset-block-start: 0
