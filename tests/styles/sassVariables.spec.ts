@@ -27,7 +27,10 @@ describe('Sass variables', () => {
       '.v-advanced-date-picker__day--selected-disabled',
     )
     const weekdayRule = extractRule(css, '.v-advanced-date-picker__weekday')
-    const weekNumberRule = extractRule(css, '.v-advanced-date-picker__week-number')
+    const weekNumberRule = extractRule(
+      css,
+      '.v-advanced-date-picker__week-number',
+    )
 
     expect(css).toContain('--v-advanced-date-cell-size: 44px;')
     expect(css).toContain(
@@ -68,7 +71,10 @@ describe('Sass variables', () => {
     `)
     const dayRule = extractRule(css, '.v-advanced-date-picker__day')
     const weekdayRule = extractRule(css, '.v-advanced-date-picker__weekday')
-    const weekNumberRule = extractRule(css, '.v-advanced-date-picker__week-number')
+    const weekNumberRule = extractRule(
+      css,
+      '.v-advanced-date-picker__week-number',
+    )
 
     expect(css).toContain('--v-advanced-date-cell-size: 48px;')
     expect(css).toContain('--v-advanced-date-month-slide-duration: 0.32s;')
@@ -138,23 +144,21 @@ describe('Sass variables', () => {
     }
   })
 
-  it('resolves the slide distance again below the element with the month count', () => {
-    const css = compileStyles("@use 'styles/variables';")
+  it('narrows the slide distance only for a step by one month', () => {
+    const css = compileStyles(
+      "@use 'styles/variables' with ($advanced-date-picker-month-slide-distance: 50px);",
+    )
     const [root, ...queries] = css.split('@container')
     const name = '--v-advanced-date-month-slide-distance'
-    const query = queries.find((entry) =>
-      entry.startsWith(` style(${name}: var(--_${name.slice(2)}))`),
-    )
 
     // Apps read and override the one on :root.
-    expect(root).toContain(
-      ` ${name}: calc(100% / var(--v-advanced-date-visible-month-count)`,
-    )
-    expect(query).toContain(
-      ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked) .v-advanced-date-picker__months) > *',
-    )
-    expect(query).toContain(
-      `${name}: max(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count), `,
+    expect(root).toContain(` ${name}: 50px;`)
+
+    const rules = queries.filter((query) => query.includes(` ${name}: 50px;`))
+    expect(rules).toHaveLength(1)
+    expect(rules[0]).toContain(`style(${name}: var(--_${name.slice(2)}))`)
+    expect(rules[0]).toContain(
+      ':where(.v-advanced-date-picker__months--step) > *',
     )
   })
 

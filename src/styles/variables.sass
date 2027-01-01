@@ -17,6 +17,7 @@ $advanced-date-picker-day-inset: calc((var(--v-advanced-date-cell-size) - var(--
 $advanced-date-picker-gap: 24px !default
 $advanced-date-picker-month-slide-duration: 0.36s !default
 $advanced-date-picker-month-slide-easing: cubic-bezier(0.4, 0, 0.2, 1) !default
+$advanced-date-picker-month-slide-distance: calc((100% + var(--v-advanced-date-gap)) / var(--v-advanced-date-visible-month-count)) !default
 $advanced-date-picker-title-padding: 16px 20px 0 !default
 $advanced-date-picker-title-font-size: 1rem !default
 $advanced-date-picker-title-font-weight: 600 !default
@@ -80,8 +81,8 @@ $advanced-date-picker-preset-active-bg: transparent !default
   --v-advanced-date-visible-month-count: 1
   --v-advanced-date-month-slide-duration: #{$advanced-date-picker-month-slide-duration}
   --v-advanced-date-month-slide-easing: #{$advanced-date-picker-month-slide-easing}
-  --v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
-  --_v-advanced-date-month-slide-distance: calc(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count))
+  --v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
+  --_v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
 
 // Style queries ask the parent, so these rules sit on the picker's children.
 // :where() keeps them weaker than any override. Browsers without style queries
@@ -134,9 +135,9 @@ $advanced-date-picker-preset-active-bg: transparent !default
   :where(.v-advanced-date-picker) > *
     --v-advanced-date-day-inset: #{$advanced-date-picker-day-inset}
 
-// The months element sets the real month count, so its children resolve the
-// distance again: one month plus the gap, or the whole track where the months
-// wrap. Stacked pickers keep the distance from :root, which is the whole track.
+// :root has a month count of 1, so its distance is the whole track plus the gap.
+// The months element sets the real count: for a step by one month, its children
+// resolve the distance again, to one month plus the gap.
 @container style(--v-advanced-date-month-slide-distance: var(--_v-advanced-date-month-slide-distance))
-  :where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked) .v-advanced-date-picker__months) > *
-    --v-advanced-date-month-slide-distance: max(100% / var(--v-advanced-date-visible-month-count) + var(--v-advanced-date-gap) / var(--v-advanced-date-visible-month-count), min(100% + var(--v-advanced-date-gap), (var(--_v-advanced-date-months-min-width, 0px) - 100%) * 9999))
+  :where(.v-advanced-date-picker__months--step) > *
+    --v-advanced-date-month-slide-distance: #{$advanced-date-picker-month-slide-distance}
