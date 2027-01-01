@@ -115,8 +115,8 @@ mixing those concerns back into one screen.
   properties so runtime `--v-advanced-date-cell-size` overrides continue to
   realign the day button and range inset geometry.
 - Apps restyle the picker with one class per part (`display`, `width`, `overflow`,
-  `flex-direction`), so desktop layout rules must not outweigh one class or set
-  `box-sizing` or a length `flex-basis` on a part. Compare such overrides with
+  `flex-direction`), so desktop layout rules must not outweigh one class, or set
+  `box-sizing` or a length `flex-basis` on the children of the body. Compare such overrides with
   `main` in a browser, and low menus in Firefox with classic scrollbars, whose
   bar takes its width from the months.
 - `VAdvancedDateInput.color` follows Vuetify field semantics for the built-in

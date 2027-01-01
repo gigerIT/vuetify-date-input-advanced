@@ -214,7 +214,8 @@ export const VAdvancedDatePicker = defineComponent({
       isMonthStep.value =
         (isSame(months[0], oldMonths[1]) || isSame(months[1], oldMonths[0])) &&
         // Wrapped or stacked months have their neighbour in another row.
-        first?.offsetTop === last?.offsetTop
+        !!first &&
+        first.offsetTop === last?.offsetTop
     })
 
     const grid = useAdvancedDateGrid({

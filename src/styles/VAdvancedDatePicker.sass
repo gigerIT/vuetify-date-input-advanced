@@ -222,15 +222,24 @@
 
   .v-advanced-date-picker__month
     --_v-advanced-date-week-number-width: 0px
-    flex: 1 1 min(100%, calc((var(--v-advanced-date-cell-size) - #{$advanced-date-picker-day-diff}) * 7 + var(--_v-advanced-date-week-number-width)))
+    --_v-advanced-date-month-min-width: calc((var(--v-advanced-date-cell-size) - #{$advanced-date-picker-day-diff}) * 7 + var(--_v-advanced-date-week-number-width))
+    flex: 1 1 min(100%, var(--_v-advanced-date-month-min-width))
 
-    // Asks for seven full cells without forcing them: the percentage only
+    // The least width the month asks for. It is not forced: the percentage only
     // counts once the month has its width.
     &::before
       content: ''
       display: block
-      inline-size: calc(var(--v-advanced-date-cell-size) * 7 + var(--_v-advanced-date-week-number-width))
+      inline-size: var(--_v-advanced-date-month-min-width)
       max-inline-size: 100%
+
+  // Full cells where there is room: a flexible column adds its content to the
+  // preferred width of the month, but not to the least width.
+  .v-advanced-date-picker__weekday::after
+    content: ''
+    display: block
+    inline-size: var(--v-advanced-date-cell-size)
+    max-inline-size: 100%
 
   .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)
     --_v-advanced-date-week-number-width: #{$advanced-date-picker-week-number-column-width}
