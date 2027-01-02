@@ -236,14 +236,6 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
       inline-size: var(--_v-advanced-date-month-min-width)
       max-inline-size: 100%
 
-  // Full cells where there is room: a flexible column adds its content to the
-  // preferred width of the month, but not to the least width.
-  .v-advanced-date-picker__weekday-row::after
-    content: ''
-    grid-column: -2 / -1
-    inline-size: var(--v-advanced-date-cell-size)
-    max-inline-size: 100%
-
   .v-advanced-date-picker__month:has(.v-advanced-date-picker__week-label)
     --_v-advanced-date-week-number-width: #{$advanced-date-picker-week-number-column-width}
 
@@ -300,6 +292,14 @@ $min-cell-size: max(var(--v-advanced-date-cell-size) - 8px, min(var(--v-advanced
   grid-template-columns: minmax(0, 1fr)
   min-inline-size: 0
   block-size: var(--v-advanced-date-cell-size)
+
+// Full cells where there is room: one cell asks for its full width, and its week
+// gives the others the same. The columns are flexible, so this adds to the
+// preferred width of the month, but not to the least width. The cell counts as
+// this wide whatever it holds; wider day slots still count in the other cells.
+:where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked)) .v-advanced-date-picker__day-cell:where(:has(> .v-advanced-date-picker__day-probe))
+  contain: inline-size
+  contain-intrinsic-inline-size: var(--v-advanced-date-cell-size)
 
 .v-advanced-date-picker__day-cell--outside::before
   display: none

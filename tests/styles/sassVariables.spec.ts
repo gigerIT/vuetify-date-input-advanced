@@ -201,4 +201,22 @@ describe('Sass variables', () => {
       ).not.toContain('min-inline-size: var(--v-advanced-date-cell-size)')
     }
   })
+
+  it('asks for full cells in a day cell, whatever gap the weekdays have', () => {
+    const css = compileStyles(
+      "@use 'styles' with ($advanced-date-picker-weekday-gap: 8px);",
+    )
+
+    expect(css).toContain('column-gap: 8px;')
+    // The gap would add to the width of anything generated in this row.
+    expect(css).not.toMatch(/__weekday-row::?(before|after)/)
+    const cell = extractRule(
+      css,
+      ':where(.v-advanced-date-picker:not(.v-advanced-date-picker--stacked)) .v-advanced-date-picker__day-cell:where(:has(> .v-advanced-date-picker__day-probe))',
+    )
+    expect(cell).toContain('contain: inline-size;')
+    expect(cell).toContain(
+      'contain-intrinsic-inline-size: var(--v-advanced-date-cell-size);',
+    )
+  })
 })
