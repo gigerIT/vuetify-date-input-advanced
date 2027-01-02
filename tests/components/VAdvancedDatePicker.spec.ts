@@ -560,6 +560,225 @@ describe('VAdvancedDatePicker', () => {
     }
   })
 
+  describe('in a measured fullscreen month list', () => {
+    const padding = 18
+    const gap = 24
+    const track = '.v-advanced-date-picker__months-track'
+    let listHeight = 0
+    const scrollTops = new WeakMap<Element, number>()
+
+    const isList = (element: Element) =>
+      element.matches('.v-advanced-date-picker__months--mobile-scroll')
+    const heights = new Map<string, number>()
+    const weeksHeight = (month: HTMLElement) => {
+      const key = month.dataset.month!
+      if (!heights.has(key))
+        heights.set(
+          key,
+          90 +
+            month.querySelectorAll('.v-advanced-date-picker__week').length * 44,
+        )
+      return heights.get(key)!
+    }
+
+    // The rows of the track, as the grid lays them out: one calendar month has
+    // a fixed column there.
+    function layOut(list: Element) {
+      const paired = !!list.querySelector(`${track}--paired`)
+      const places = new Map<Element, { top: number; height: number }>()
+      let row: HTMLElement[] = []
+      let bottom = padding - gap
+      const close = () => {
+        if (!row.length) return
+        const height = Math.max(...row.map(weeksHeight))
+        row.forEach((month) => places.set(month, { top: bottom + gap, height }))
+        bottom += gap + height
+        row = []
+      }
+      list
+        .querySelectorAll<HTMLElement>('.v-advanced-date-picker__month')
+        .forEach((month) => {
+          if (
+            !paired ||
+            !month.matches('.v-advanced-date-picker__month--second')
+          )
+            close()
+          row.push(month)
+        })
+      close()
+      return { places, height: Math.max(bottom + padding, listHeight) }
+    }
+
+    function stub(
+      name: 'clientHeight' | 'offsetTop' | 'offsetHeight' | 'scrollHeight',
+      read: (element: HTMLElement) => number,
+    ) {
+      vi.spyOn(
+        (name.startsWith('offset')
+          ? HTMLElement.prototype
+          : Element.prototype) as HTMLElement,
+        name as 'offsetTop',
+        'get',
+      ).mockImplementation(function (this: HTMLElement) {
+        return read(this)
+      })
+    }
+
+    beforeEach(() => {
+      vi.stubGlobal('requestAnimationFrame', (callback: () => void) =>
+        setTimeout(callback),
+      )
+      const place = (element: HTMLElement) => {
+        if (!element.matches('.v-advanced-date-picker__month')) return
+        const list = element.closest<HTMLElement>(
+          '.v-advanced-date-picker__months--mobile-scroll',
+        )
+        return list ? layOut(list).places.get(element) : undefined
+      }
+      stub('clientHeight', (element) => (isList(element) ? listHeight : 0))
+      stub('scrollHeight', (element) =>
+        isList(element) ? layOut(element).height : 0,
+      )
+      stub('offsetTop', (element) => place(element)?.top ?? 0)
+      stub('offsetHeight', (element) => place(element)?.height ?? 0)
+
+      // Like a browser, clamp the position and report each change of it.
+      const clamp = (list: Element, top: number) =>
+        Math.min(Math.max(top, 0), layOut(list).height - listHeight)
+      vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(
+        function (this: Element) {
+          return isList(this) ? clamp(this, scrollTops.get(this) ?? 0) : 0
+        },
+      )
+      vi.spyOn(Element.prototype, 'scrollTop', 'set').mockImplementation(
+        function (this: Element, value: number) {
+          if (!isList(this)) return
+          const top = clamp(this, value)
+          if (top === scrollTops.get(this)) return
+          scrollTops.set(this, top)
+          this.dispatchEvent(new Event('scroll'))
+        },
+      )
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+    })
+
+    async function open(props = {}) {
+      const wrapper = render(VAdvancedDatePicker, {
+        props: {
+          modelValue: null,
+          month: 0,
+          year: 2026,
+          months: 2,
+          mobilePresentation: 'fullscreen',
+          ...props,
+        },
+        attachTo: document.body,
+      })
+      const list = wrapper.get<HTMLElement>(
+        '.v-advanced-date-picker__months',
+      ).element
+      const months = () =>
+        wrapper
+          .findAll<HTMLElement>('.v-advanced-date-picker__month')
+          .map(({ element }) => element)
+      const state = () => ({
+        months: months().map((month) => month.dataset.month),
+        top: list.scrollTop,
+      })
+      const frames = async (count: number) => {
+        for (let index = 0; index < count; index++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+          await wrapper.vm.$nextTick()
+        }
+      }
+      const leading = () =>
+        months().find(
+          (month) => month.offsetTop + month.offsetHeight > list.scrollTop + 1,
+        )?.dataset.month
+      const expectRest = async () => {
+        await frames(6)
+        const before = state()
+        await frames(4)
+        expect(state()).toEqual(before)
+      }
+      return { wrapper, list, months, leading, expectRest }
+    }
+
+    it.each([
+      [375, 736],
+      [600, 1386],
+      [600, 1836],
+      [600, 2336],
+      [820, 1116],
+      [820, 1302],
+      [820, 1856],
+      [820, 2336],
+      [820, 3600],
+    ])(
+      'fills once and keeps its place at %ipx, %ipx high',
+      async (width, height) => {
+        listHeight = height
+        await runWithWindowWidth(async () => {
+          const { wrapper, list, leading, expectRest } = await open()
+          await expectRest()
+          expect(leading()).toBe('2026-01-01')
+
+          for (const direction of [1, 1, 1, 1, -1, -1, -1, -1, -1, -1]) {
+            const from = list.scrollTop
+            // Less than the distance at which the list loads more.
+            const step = Math.round(direction * height * 0.4)
+            list.scrollTop += step
+            expect(list.scrollTop).toBe(from + step)
+            const month = leading()
+            await expectRest()
+            expect(leading()).toBe(month)
+          }
+          wrapper.unmount()
+        }, width)
+      },
+    )
+
+    it.each([
+      [375, 736],
+      [820, 1116],
+    ])(
+      'renders no more than ten rows at %ipx, %ipx high',
+      async (width, height) => {
+        listHeight = height
+        await runWithWindowWidth(async () => {
+          const { wrapper, list, months, expectRest } = await open()
+          const columns = width < 768 ? 1 : 2
+          for (const direction of [0, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1]) {
+            list.scrollTop += direction * 700
+            await expectRest()
+            expect(months().length).toBeLessThanOrEqual(10 * columns)
+          }
+          wrapper.unmount()
+        }, width)
+      },
+    )
+
+    it.each([
+      ['last', { max: new Date(2026, 0, 31) }],
+      ['first', { min: new Date(2026, 0, 1) }],
+      ['only', { min: new Date(2026, 0, 1), max: new Date(2026, 0, 31) }],
+    ])('rests on a tall screen at the %s month', async (_name, props) => {
+      listHeight = 2336
+      await runWithWindowWidth(async () => {
+        const { wrapper, months, expectRest } = await open(props)
+        await expectRest()
+        expect(months().map((month) => month.dataset.month)).toContain(
+          '2026-01-01',
+        )
+        wrapper.unmount()
+      }, 600)
+    })
+  })
+
   it('centres a paired month whose neighbour has no selectable date', async () => {
     await runWithWindowWidth(() => {
       const wrapper = render(VAdvancedDatePicker, {
