@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.7.3](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.7.2...v3.7.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **picker:** keep the desktop width when the weekdays have a gap ([c7bb7ce](https://github.com/gigerIT/vuetify-date-input-advanced/commit/c7bb7cea69aee91f58a608966944b148c42ed4e4))
+* **picker:** keep the desktop width when the weekdays have a gap ([3557da2](https://github.com/gigerIT/vuetify-date-input-advanced/commit/3557da2243b38da20aa2a05166702c23ca34151b))
+* **picker:** let the fullscreen month list come to rest on tall screens ([5fe1439](https://github.com/gigerIT/vuetify-date-input-advanced/commit/5fe1439f00bbd51c72b183ec9acedc9340108328))
+* **picker:** let the fullscreen month list come to rest on tall screens ([cb8a61d](https://github.com/gigerIT/vuetify-date-input-advanced/commit/cb8a61d149c7d449ad5e642e7a909065c89a429e))
+
 ## [3.7.2](https://github.com/gigerIT/vuetify-date-input-advanced/compare/v3.7.1...v3.7.2) (2027-01-01)
 
 
